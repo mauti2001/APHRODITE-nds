@@ -1,0 +1,12 @@
+{
+  "name": "APHRODITE Nintendo DS toolchain",
+  "image": "devkitpro/devkitarm:latest",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools"
+      ]
+    }
+  },
+  "postCreateCommand": "echo 'APHRODITE Codespace ready'; echo DEVKITPRO=$DEVKITPRO; command -v arm-none-eabi-gcc; command -v ndstool"
+}
