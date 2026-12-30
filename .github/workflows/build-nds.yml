@@ -1,7 +1,6 @@
 name: Build APHRODITE NDS
 on:
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
