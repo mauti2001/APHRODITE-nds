@@ -1,7 +1,7 @@
-ifneq ($(strip $(DEVKITPRO)),)
-include $(DEVKITPRO)/libnds/nds_rules
+ifneq ($(strip $(DEVKITARM)),)
+include $(DEVKITARM)/ds_rules
 else
-$(error DEVKITPRO non configurato: installa devkitPro/devkitARM/libnds)
+$(error DEVKITARM non configurato: verifica l'installazione di devkitARM)
 endif
 TARGET := APHRODITE
 BUILD := build
