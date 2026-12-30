@@ -1,0 +1,47 @@
+name: Build APHRODITE NDS
+
+on:
+
+  workflow_dispatch:
+
+  push:
+
+    branches:
+
+      - main
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    container:
+
+      image: devkitpro/devkitarm:latest
+
+    steps:
+
+      - name: Checkout repository
+
+        uses: actions/checkout@v4
+
+      - name: Compile APHRODITE
+
+        run: |
+
+          echo "Starting APHRODITE build"
+
+          make
+
+      - name: Upload Nintendo DS ROM
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: APHRODITE-NDS
+
+          path: APHRODITE.nds
+
+          if-no-files-found: error
