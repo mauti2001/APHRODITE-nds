@@ -27,10 +27,10 @@ jobs:
           test -n "${DEVKITPRO:-}"
           test -f "$DEVKITARM/ds_rules"
           test -f "$DEVKITPRO/libnds/include/nds.h"
-          test -f "$DEVKITPRO/calico/lib/libcalico.a"
+          test -f "$DEVKITPRO/calico/bin/ds7_maine.elf"
           command -v arm-none-eabi-gcc
           command -v ndstool
-          ls -l "$DEVKITPRO/calico/lib/libcalico.a"
+          ls -l "$DEVKITPRO/calico/bin/ds7_maine.elf"
 
       - name: Build APHRODITE
         run: |
