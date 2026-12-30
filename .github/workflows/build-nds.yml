@@ -1,0 +1,20 @@
+YAML
+name: Build APHRODITE NDS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APHRODITE-NDS
+          path: "**/*.nds"
+          if-no-files-found: error
