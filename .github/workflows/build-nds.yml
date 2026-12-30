@@ -23,10 +23,14 @@ jobs:
         run: |
           set -eux
           echo "DEVKITPRO=${DEVKITPRO:-not-set}"
+          echo "DEVKITARM=${DEVKITARM:-not-set}"
           test -n "${DEVKITPRO:-}"
-          test -f "$DEVKITPRO/libnds/nds_rules"
+          test -f "$DEVKITARM/ds_rules"
+          test -f "$DEVKITPRO/libnds/include/nds.h"
+          test -f "$DEVKITPRO/calico/lib/libcalico.a"
           command -v arm-none-eabi-gcc
           command -v ndstool
+          ls -l "$DEVKITPRO/calico/lib/libcalico.a"
 
       - name: Build APHRODITE
         run: |
