@@ -30,14 +30,11 @@ export INCLUDE := -I$(CURDIR) $(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CUR
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 .PHONY: all clean
-all: $(BUILD) $(TARGET).nds
+all: $(BUILD) $(OUTPUT).nds
 
 $(BUILD):
 	@mkdir -p $@
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
-
-$(TARGET).nds: $(OUTPUT).nds
-	@cp $< $@
 
 clean:
 	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).nds $(TARGET).ds.gba
