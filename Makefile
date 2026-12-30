@@ -5,7 +5,7 @@ $(error DEVKITPRO non configurato: installa devkitPro/devkitARM/libnds)
 endif
 TARGET := APHRODITE
 BUILD := build
-SOURCES := source
+SOURCES := .
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 OFILES := $(CFILES:.c=.o)
 CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections
