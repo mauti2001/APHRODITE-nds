@@ -1,47 +1,44 @@
 name: Build APHRODITE NDS
 
 on:
-
   workflow_dispatch:
-
   push:
-
     branches:
-
       - main
 
+permissions:
+  contents: read
+
 jobs:
-
   build:
-
+    name: Compile Nintendo DS ROM
     runs-on: ubuntu-latest
-
     container:
-
       image: devkitpro/devkitarm:latest
-
     steps:
-
       - name: Checkout repository
-
         uses: actions/checkout@v4
 
-      - name: Compile APHRODITE
-
+      - name: Check devkitPro toolchain
         run: |
+          set -eux
+          echo "DEVKITPRO=${DEVKITPRO:-not-set}"
+          test -n "${DEVKITPRO:-}"
+          test -f "$DEVKITPRO/libnds/nds_rules"
+          command -v arm-none-eabi-gcc
+          command -v ndstool
 
-          echo "Starting APHRODITE build"
-
-          make
+      - name: Build APHRODITE
+        run: |
+          set -eux
+          make clean
+          make V=1
+          test -s APHRODITE.nds
+          ls -lh APHRODITE.nds
 
       - name: Upload Nintendo DS ROM
-
         uses: actions/upload-artifact@v4
-
         with:
-
           name: APHRODITE-NDS
-
           path: APHRODITE.nds
-
           if-no-files-found: error
