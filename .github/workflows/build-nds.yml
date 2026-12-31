@@ -22,6 +22,10 @@ jobs:
       - name: Build APHRODITE
         run: |
           set -eux
+          COMPILER="$(find /opt/wonderful -type f -name arm-none-eabi-gcc -print -quit)"
+          test -n "$COMPILER"
+          export PATH="$(dirname "$COMPILER"):$PATH"
+          command -v arm-none-eabi-gcc
           make clean
           make V=1
           test -s APHRODITE.nds
