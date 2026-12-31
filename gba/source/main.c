@@ -15,7 +15,11 @@
 #define KS (1u<<3)
 static uint16_t keys,oldKeys;
 static int px=116,py=78,fx=98,fy=90,steps=0,hp=20,wildHp=14,mode=0,messageTimer=0;
-static bool questDone=false;\nstatic bool mapMode=false;\nstatic uint8_t currentRegion=0, selectedRegion=0;\nstatic const int mapX[9]={83,104,181,127,63,45,91,197,143};\nstatic const int mapY[9]={55,39,58,102,72,48,119,112,83};
+static bool questDone=false;
+static bool mapMode=false;
+static uint8_t currentRegion=0, selectedRegion=0;
+static const int mapX[9]={83,104,181,127,63,45,91,197,143};
+static const int mapY[9]={55,39,58,102,72,48,119,112,83};
 static const uint16_t grass=RGB(10,22,10),path=RGB(24,18,9),water=RGB(7,17,27),tree=RGB(4,13,6),trunk=RGB(18,10,5),wall=RGB(25,18,13),roof=RGB(25,7,8),skin=RGB(29,20,13),blue=RGB(6,14,29),gold=RGB(31,25,8),white=RGB(31,31,31),black=RGB(1,2,4),green=RGB(8,27,13);
 static inline void p(int x,int y,uint16_t c){if(x>=0&&x<W&&y>=0&&y<H)VRAM[y*W+x]=c;}
 static void r(int x,int y,int w,int h,uint16_t c){for(int yy=y;yy<y+h;yy++)for(int xx=x;xx<x+w;xx++)p(xx,yy,c);}
