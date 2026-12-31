@@ -1,0 +1,35 @@
+name: Build APHRODITE Butano GBA
+
+on:
+  push:
+    paths:
+      - "gba-butano/**"
+      - ".github/workflows/build-aphrodite-butano.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install GBA toolchain
+        run: dkp-pacman -S --needed --noconfirm gba-dev
+      - name: Get Butano engine
+        run: git clone --depth 1 https://github.com/GValiente/butano.git butano
+      - name: Build APHRODITE
+        run: |
+          make -C gba-butano clean
+          make -C gba-butano LIBBUTANO=../butano
+      - name: Verify ROM
+        run: |
+          test -s gba-butano/APHRODITE.gba
+          ls -lh gba-butano/APHRODITE.gba
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: APHRODITE-butano-gba
+          path: gba-butano/APHRODITE.gba
+          if-no-files-found: error
