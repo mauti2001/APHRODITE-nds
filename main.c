@@ -6,10 +6,10 @@ int main(void) {
      * APHRODITE boot diagnostic:
      * bypass libnds text consoles and draw directly to the main LCD.
      * A visible colour pattern proves ARM9 reached main().
+     *
+     * Current libnds/Calico startup does not declare irqInit(); this
+     * diagnostic does not need to install or enable an IRQ handler.
      */
-    irqInit();
-    irqEnable(IRQ_VBLANK);
-
     videoSetMode(MODE_FB0);
     vramSetBankA(VRAM_A_LCD);
 
