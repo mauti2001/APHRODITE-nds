@@ -1,6 +1,6 @@
 TARGET := APHRODITE
 BUILD := build
-LIBBUTANO := ../butano
+LIBBUTANO := ../butano/butano
 PYTHON := python3
 SOURCES := src
 INCLUDES := include
