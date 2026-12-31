@@ -1,39 +1,24 @@
-name: Build APHRODITE NDS
-
+name: Build APHRODITE with BlocksDS
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-
+    branches: [main]
 permissions:
   contents: read
-
 jobs:
   build:
-    name: Compile Nintendo DS ROM
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/devkitarm:latest
+      image: skylyrac/blocksds:slim-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Check devkitPro toolchain
+      - name: Verify BlocksDS toolchain
         run: |
           set -eux
-          echo "DEVKITPRO=${DEVKITPRO:-not-set}"
-          echo "DEVKITARM=${DEVKITARM:-not-set}"
-          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
-          echo "PATH=$PATH"
-          test -n "${DEVKITPRO:-}"
-          test -f "$DEVKITARM/ds_rules"
-          test -f "$DEVKITPRO/libnds/include/nds.h"
-          test -f "$DEVKITPRO/calico/bin/ds7_maine.elf"
-          command -v arm-none-eabi-gcc
-          command -v ndstool
-          ls -l "$DEVKITPRO/calico/bin/ds7_maine.elf"
-
+          test -f /opt/blocksds/core/sys/crts/ds_arm9.specs
+          test -x /opt/blocksds/core/tools/ndstool/ndstool
+          test -f /opt/blocksds/core/sys/arm7/main_core/arm7_maxmod.elf
       - name: Build APHRODITE
         run: |
           set -eux
@@ -41,12 +26,9 @@ jobs:
           make V=1
           test -s APHRODITE.nds
           ls -lh APHRODITE.nds
-
-      - name: Upload Nintendo DS ROM
+      - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
           name: APHRODITE-NDS
           path: APHRODITE.nds
           if-no-files-found: error
-
-# Rebuild after APHRODITE source rewrite.
