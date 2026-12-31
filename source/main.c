@@ -25,26 +25,22 @@ static void blitSprite(int x,int y,int w,int h,const u16 *pixels){
 static int absInt(int v){return v<0?-v:v;}
 static int near(int x,int y,int tx,int ty){return absInt(x-tx)<25 && absInt(y-ty)<25;}
 static int buildingAtPlayer(void){
- if(near(px,py,46,76)) return 0;   /* emporio */
- if(near(px,py,210,76)) return 1;  /* centro creature */
- if(near(px,py,46,174)) return 2;  /* atelier */
- if(near(px,py,210,174)) return 3; /* casa */
+ if(near(px,py,43,61)) return 0;
+ if(near(px,py,207,61)) return 1;
+ if(near(px,py,43,145)) return 2;
+ if(near(px,py,207,145)) return 3;
  return -1;
 }
 static int blocked(int x,int y){
  if(x<12||x>244||y<28||y>184) return 1;
- /* Solid building footprints, with a walkable approach to each entrance. */
- if(x>12&&x<76&&y>12&&y<69) return 1;
- if(x>177&&x<246&&y>9&&y<68) return 1;
- if(x>13&&x<75&&y>124&&y<181) return 1;
- if(x>178&&x<244&&y>122&&y<181) return 1;
- /* Tree trunks at the map boundary. */
- if((x<22||x>235)&&(y<76||y>140)) return 1;
- /* Fountain basin is solid; players can walk around its rim. */
- if(x>118&&x<138&&y>82&&y<108) return 1;
+ if(x>12&&x<77&&y>20&&y<54) return 1;
+ if(x>177&&x<245&&y>18&&y<54) return 1;
+ if(x>12&&x<77&&y>119&&y<157) return 1;
+ if(x>177&&x<245&&y>119&&y<157) return 1;
+ if((x<23||x>233)&&(y<78||y>139)) return 1;
+ if(x>116&&x<140&&y>83&&y<108) return 1;
  return 0;
 }
-
 static void rect(int x,int y,int w,int h,u16 c){ for(int j=0;j<h;j++) for(int i=0;i<w;i++) if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H) fb[(y+j)*256+x+i]=c; }
 static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;for(;;){if(x0>=0&&x0<W&&y0>=0&&y0<H)fb[y0*256+x0]=c;if(x0==x1&&y0==y1)break;int e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}}
 static void tree(int x,int y){
