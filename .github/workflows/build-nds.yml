@@ -19,8 +19,6 @@ jobs:
           test -f /opt/wonderful/thirdparty/blocksds/core/sys/crts/ds_arm9.specs
           test -x /opt/wonderful/thirdparty/blocksds/core/tools/ndstool/ndstool
           test -f /opt/wonderful/thirdparty/blocksds/core/sys/arm7/main_core/arm7_maxmod.elf
-      - name: Prepare banner icon
-        run: base64 -d icon.gif.base64 > icon.gif
       - name: Build APHRODITE
         run: |
           set -eux
