@@ -154,7 +154,9 @@ int main(void){
   else if(mode==9){printf("\x1b[3;4HCENTRO AURALIA");printf("\x1b[7;2HLa tua squadra e in salute.");printf("\x1b[10;2HLe creature ti aspettano!");printf("\x1b[15;2HA o B per uscire");}
   else if(mode==7){printf("\x1b[2;5HPAUSA - APHRODITE");printf("\x1b[6;3H%s Continua",cursor==0?">":" ");printf("\x1b[9;3H%s Diario e squadra",cursor==1?">":" ");printf("\x1b[12;3H%s Ripristina HP",cursor==2?">":" ");printf("\x1b[15;3H%s Torna al prologo",cursor==3?">":" ");printf("\x1b[21;2HA conferma  B indietro");}
   else if(mode==8){printf("\x1b[2;5HDIARIO DI VIAGGIO");printf("\x1b[5;2HCitta: %s",cities[city]);printf("\x1b[8;2HCompagno: %s",creatures[starter]);printf("\x1b[11;2HVittorie: %d  Catture: %d",wins,caught);printf("\x1b[14;2HMonete: %d  Sfere: %d",coins,balls);printf("\x1b[17;2HHP: %d/60  Abito: %d",hp,outfit+1);printf("\x1b[21;2HA/B indietro");}
-  else {printf("\x1b[2;4HINCONTRO SELVATICO");printf("\x1b[5;2H%s  HP:%d",wild[(wins+caught)%3],enemy);printf("\x1b[10;2H%s  HP:%d",creatures[starter],hp);printf("\x1b[16;2H%s Attacca",cursor==0?">":" ");printf("\x1b[18;2H%s Usa sfera (%d)",cursor==1?">":" ",balls);printf("\x1b[20;2H%s Fuggi",cursor==2?">":" ");}
+  else if(mode==6){printf("\x1b[2;3H%s",storyTitle[storyPage]);printf("\x1b[6;2H%s",storyText[storyPage]);printf("\x1b[19;2HPagina %d/5",storyPage+1);printf("\x1b[22;2HA continua  B salta");}
+  else if(mode==3){printf("\x1b[2;4HINCONTRO SELVATICO");printf("\x1b[5;2H%s  HP:%d",wild[(wins+caught)%3],enemy);printf("\x1b[10;2H%s  HP:%d",creatures[starter],hp);printf("\x1b[16;2H%s Attacca",cursor==0?">":" ");printf("\x1b[18;2H%s Usa sfera (%d)",cursor==1?">":" ",balls);printf("\x1b[20;2H%s Fuggi",cursor==2?">":" ");}
+  else {printf("\x1b[2;4HAPHRODITE");printf("\x1b[6;2HMenu non disponibile");printf("\x1b[22;2HA/B indietro");}
   redraw=0;
   }
   swiWaitForVBlank();
