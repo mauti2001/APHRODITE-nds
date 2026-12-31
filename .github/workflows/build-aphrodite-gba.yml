@@ -1,26 +1,29 @@
 name: Build APHRODITE GBA
+
 on:
   push:
     paths:
-      - 'gba/**'
-      - '.github/workflows/build-aphrodite-gba.yml'
+      - "gba/**"
+      - ".github/workflows/build-aphrodite-gba.yml"
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install devkitPro toolchain
-        uses: devkitpro/setup-devkitpro@v1
-        with:
-          gba: true
-      - name: Build ROM
+      - name: Build GBA ROM
         working-directory: gba
-        shell: bash
         run: |
-          source /etc/profile.d/devkit-env.sh
+          make clean
           make
+      - name: Verify ROM
+        run: |
+          test -s gba/APHRODITE.gba
+          file gba/APHRODITE.gba
       - name: Upload GBA ROM
         uses: actions/upload-artifact@v4
         with:
