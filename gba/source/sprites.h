@@ -1,8 +1,6 @@
- #ifndef APHRODITE_SPRITES_H
+#ifndef APHRODITE_SPRITES_H
 #define APHRODITE_SPRITES_H
 #include <stdint.h>
-#define SPRITE_TRANSPARENT 0x8000
-static const uint16_t player_sprite[16*24] = {
-undefined
-};
+static const uint16_t player_palette[15]={0x6f9e,0x5652,0x254d,0x3d48,0x210a,0x2109,0x2109,0x2508,0x1ce9,0x1ce8,0x18c9,0x1ce8,0x1ce8,0x18c6,0x842};
+static const char player_sprite4[]="fffffffffffffffffffffffefffffffffffffaf24eeffffffffffe2222aefffffffed2f00ff4ffffffff2001100ffffffffff00131012afffff4f0001001dffffff4f03113314ffffffef331333ffffffffd12e22e2aeffffffe21e00e02effffffffe00000efffffffffe4001dffffffffff3331333ffffffff333303e3efffffff330370e0efffffff02d777e0efffffff0055d2eeffffffffffdd24efffffffffffade2efffffffffffeeaaafffffffffffffeeefffffffffffffffffffff";
 #endif
