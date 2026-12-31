@@ -14,7 +14,7 @@ static const char *cities[]={"AURALIA","ROMA","PARIGI","TOKYO","IL CAIRO","LONDR
 static const char *creatures[]={"BRILLU","IGNIX","IDROLIX"};
 static const char *wild[]={"MUSCHIO","FOLGORE","RIVULO"};
 static const char *storyTitle[]={"PROLOGO - IL SEGNALE","IL PROFESSORE","LE TRE CREATURE","UNA MAPPA SPEZZATA","LA PROMESSA"};
-static const char *storyText[]={"Da secoli, le creature vivono\\nnascoste tra le regioni.","Stanotte un'antica luce ha\\nattraversato il cielo di Auralia.\\nIl professor Elio ti sta cercando.","Tre compagni custodiscono\\nenergie diverse. La loro origine\\ne' legata a un segreto perduto.","Undici citta' sono segnate sulla\\nmappa. In ognuna si nasconde\\nuna traccia delle Origini.","Scegli il tuo compagno. Il viaggio\\ncomincia oggi: scopri chi ha\\nrisvegliato il segnale."};
+static const char *storyText[]={"Da secoli, le creature vivono\nnascoste tra le regioni.","Stanotte un'antica luce ha\nattraversato il cielo di Auralia.\nIl professor Elio ti sta cercando.","Tre compagni custodiscono\nenergie diverse. La loro origine\ne' legata a un segreto perduto.","Undici citta' sono segnate sulla\nmappa. In ognuna si nasconde\nuna traccia delle Origini.","Scegli il tuo compagno. Il viaggio\ncomincia oggi: scopri chi ha\nrisvegliato il segnale."};
 
 static void rect(int x,int y,int w,int h,u16 c){ for(int j=0;j<h;j++) for(int i=0;i<w;i++) if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H) fb[(y+j)*256+x+i]=c; }
 static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;for(;;){if(x0>=0&&x0<W&&y0>=0&&y0<H)fb[y0*256+x0]=c;if(x0==x1&&y0==y1)break;int e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}}
