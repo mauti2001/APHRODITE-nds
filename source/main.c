@@ -165,6 +165,56 @@ static void drawFountain(void){
  rect(124,96,8,2,C(18,29,30));
  rect(117,82,22,2,C(25,25,22)); rect(117,105,22,2,C(25,25,22));
 }
+static void cityLandmark(void){
+ /* Each destination gets a large, readable landmark in the central square. */
+ switch(city){
+ case 0: /* Auralia - crystal observatory */
+  rect(106,62,44,8,C(7,12,18)); rect(111,55,34,10,C(13,20,25));
+  rect(119,48,18,12,C(18,27,29)); rect(124,42,8,12,C(25,29,30));
+  line(128,40,128,31,C(31,30,23)); rect(123,30,10,5,C(24,28,30)); break;
+ case 1: /* Roma - ancient arch */
+  rect(105,65,46,8,C(18,14,9)); rect(109,49,9,24,C(25,21,15));
+  rect(139,49,9,24,C(25,21,15)); rect(117,48,22,8,C(28,23,16));
+  rect(120,55,16,18,C(8,20,7)); line(110,47,146,47,C(29,25,18)); break;
+ case 2: /* Parigi - fountain obelisk */
+  rect(108,58,40,10,C(18,17,20)); rect(116,48,24,12,C(23,21,22));
+  rect(123,29,10,23,C(26,24,23)); rect(125,22,6,9,C(29,26,23));
+  rect(120,68,16,4,C(27,24,21)); break;
+ case 3: /* Tokyo - lantern gate */
+  rect(105,48,7,27,C(22,9,8)); rect(144,48,7,27,C(22,9,8));
+  rect(101,43,54,7,C(27,9,8)); rect(109,36,38,6,C(29,13,9));
+  rect(123,51,10,18,C(8,18,9)); rect(119,29,18,6,C(29,20,10)); break;
+ case 4: /* Cairo - desert obelisk */
+  rect(110,65,36,7,C(25,20,12)); rect(119,39,18,28,C(26,21,12));
+  rect(123,31,10,9,C(29,25,15)); line(128,25,128,18,C(31,28,18));
+  rect(116,69,24,4,C(29,23,14)); break;
+ case 5: /* London - clock tower */
+  rect(116,42,24,31,C(22,21,17)); rect(121,31,14,13,C(25,23,18));
+  rect(124,22,8,10,C(27,24,18)); rect(122,50,12,12,C(8,14,18));
+  line(128,55,128,49,C(31,28,18)); line(128,55,133,57,C(31,28,18)); break;
+ case 6: /* Washington - civic monument */
+  rect(115,37,26,36,C(24,23,20)); rect(119,28,18,10,C(27,26,23));
+  rect(123,20,10,9,C(29,28,25)); rect(111,69,34,5,C(28,26,22)); break;
+ case 7: /* Brasilia - twin modern towers */
+  rect(110,39,12,33,C(17,24,25)); rect(134,39,12,33,C(17,24,25));
+  rect(107,35,18,5,C(23,27,25)); rect(131,35,18,5,C(23,27,25));
+  line(116,41,116,69,C(29,29,25)); line(140,41,140,69,C(29,29,25));
+  rect(121,59,14,5,C(26,21,14)); break;
+ case 8: /* Bangkok - temple roof */
+  rect(108,55,40,18,C(22,18,12)); rect(104,48,48,8,C(26,17,9));
+  rect(111,41,34,7,C(28,20,9)); rect(117,35,22,6,C(30,23,12));
+  rect(124,24,8,12,C(29,25,15)); break;
+ case 9: /* Athens - classical columns */
+  rect(106,43,44,7,C(27,25,20)); rect(111,50,6,22,C(27,26,21));
+  rect(121,50,6,22,C(27,26,21)); rect(131,50,6,22,C(27,26,21));
+  rect(141,50,6,22,C(27,26,21)); rect(108,72,40,5,C(24,22,18)); break;
+ default: /* New York - skyline */
+  rect(105,43,12,30,C(15,20,25)); rect(119,30,15,43,C(18,23,27));
+  rect(137,38,13,35,C(13,19,24)); rect(123,22,7,9,C(26,25,21));
+  for(int y=36;y<68;y+=7){rect(122,y,2,2,C(29,27,16));rect(128,y,2,2,C(29,27,16));}
+  break;
+ }
+}
 static void drawTown(void){
  ground();
  /* Perimeter trees and curved garden clusters frame the neighbourhood. */
@@ -190,6 +240,7 @@ static void drawTown(void){
  rect(165,94,17,3,C(7,10,8)); rect(167,97,13,2,C(18,14,10));
  signpost(151,133);
  drawFountain();
+ cityLandmark();
  /* Residents occupy different parts of the square. */
  npc(91,99,C(8,17,25)); npc(166,99,C(23,12,5)); npc(73,61,C(12,19,9));
  /* A city identity accent changes by destination. */
