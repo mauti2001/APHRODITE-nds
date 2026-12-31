@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #define W 240
 #define H 160
+#undef VRAM
 #define VRAM ((volatile uint16_t*)0x06000000)
 #define RGB(r,g,b) ((uint16_t)(((r)&31)|(((g)&31)<<5)|(((b)&31)<<10)))
 #define KA (1u<<0)
@@ -30,7 +31,6 @@ static void disk(int x,int y,int rad,uint16_t c){for(int yy=-rad;yy<=rad;yy++)fo
 static const uint16_t glyphs[37]={0x5F,0x7C,0x39,0x7A,0x4F,0x47,0x3D,0x57,0x29,0x38,0x57,0x38,0x55,0x55,0x3D,0x4F,0x6D,0x4F,0x3E,0x49,0x3D,0x35,0x3D,0x55,0x15,0x6A,0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F,0x40};
 static void txt(int x,int y,const char*s,uint16_t c){for(;*s;s++,x+=4){int i=-1;if(*s>='A'&&*s<='Z')i=*s-'A';else if(*s>='0'&&*s<='9')i=26+*s-'0';else if(*s=='-')i=36;if(i<0)continue;for(int yy=0;yy<5;yy++)for(int xx=0;xx<3;xx++)if(glyphs[i]&(1<<(yy*3+xx)))p(x+xx,y+yy,c);}}
 static void ground(void){uint16_t biome=grass;if(currentRegion==3)biome=RGB(24,18,8);else if(currentRegion==2||currentRegion==8)biome=RGB(12,17,12);else if(currentRegion==6||currentRegion==7)biome=RGB(5,22,13);else if(currentRegion==4)biome=RGB(12,17,18);clear(biome);for(int y=0;y<H;y+=16)for(int x=0;x<W;x+=16)if((x*13+y*7)%11==0)p(x+(x+y)%13,y+(x*3)%13,RGB(8,18,8));r(0,132,240,12,water);for(int x=20;x<80;x+=18)r(x,130,9,16,path);r(87,0,26,160,path);r(91,0,2,160,RGB(28,22,12));for(int y=22;y<55;y+=8)for(int x=150;x<220;x+=9){r(x,y,4,5,green);p(x+2,y-1,RGB(14,29,12));}r(20,35,48,31,wall);r(16,30,56,12,roof);r(21,27,46,5,RGB(29,10,9));r(38,49,12,17,RGB(10,9,9));r(25,42,8,8,blue);r(55,42,8,8,blue);r(76,75,3,12,trunk);r(70,68,15,8,trunk);r(68,62,19,10,tree);for(int y=18;y<112;y+=25){disk(18,y,9,tree);r(16,y,4,13,trunk);disk(224,y+7,10,tree);r(222,y+7,4,12,trunk);}}
-static void drawSprite(int x,int y,const uint16_t *data,int w,int h){for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++){uint16_t c=data[yy*w+xx];if(c!=SPRITE_TRANSPARENT)p(x+xx,y+yy,c);}}
 static uint8_t spritePixel(const uint8_t *data,int i){uint8_t v=data[i>>1];return (i&1)?(v&15):(v>>4);}
 static void drawIndexed(int x,int y,const uint8_t *data,const uint16_t *palette,int w,int h){for(int i=0;i<w*h;i++){uint8_t v=spritePixel(data,i);if(v)p(x+i%w,y+i/w,palette[v-1]);}}
 static void hero(int x,int y){drawIndexed(x-6,y-12,player_pixels,player_palette,24,32);}
