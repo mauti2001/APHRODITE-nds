@@ -7,7 +7,6 @@ NAME := APHRODITE
 GAME_TITLE := APHRODITE
 GAME_SUBTITLE := Il segreto delle origini
 GAME_AUTHOR := APHRODITE Studio
-GAME_ICON := icon.gif
 COMPDB := 0
 SOURCEDIRS := source
 INCLUDEDIRS :=
@@ -47,7 +46,7 @@ DEPS := $(OBJS_SOURCES:.o=.d)
 .PHONY: all clean
 all: $(ROM)
 $(ROM): $(ELF)
-	$(V)$(BLOCKSDS)/tools/ndstool/ndstool -c $@ -7 $(ARM7ELF) -9 $(ELF) -b $(GAME_ICON) "$(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)"
+	$(V)$(BLOCKSDS)/tools/ndstool/ndstool -c $@ -7 $(ARM7ELF) -9 $(ELF) "$(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)"
 $(ELF): $(OBJS_SOURCES)
 	@mkdir -p $(@D)
 	$(V)$(LD) -o $@ $(OBJS_SOURCES) $(LDFLAGS)
