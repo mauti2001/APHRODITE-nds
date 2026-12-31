@@ -24,6 +24,8 @@ jobs:
           set -eux
           echo "DEVKITPRO=${DEVKITPRO:-not-set}"
           echo "DEVKITARM=${DEVKITARM:-not-set}"
+          export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          echo "PATH=$PATH"
           test -n "${DEVKITPRO:-}"
           test -f "$DEVKITARM/ds_rules"
           test -f "$DEVKITPRO/libnds/include/nds.h"
