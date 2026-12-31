@@ -33,7 +33,8 @@ int main(void){
  while(1){
   scanKeys();u16 k=keysDown();
   if(k) redraw=1;
-  if(mode==6){if(k&(KEY_A|KEY_START)){storyPage++;if(storyPage>=5){mode=0;cursor=0;}}if(k&KEY_B){mode=0;cursor=0;}}\n  else if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
+  if(mode==6){if(k&(KEY_A|KEY_START)){storyPage++;if(storyPage>=5){mode=0;cursor=0;}}if(k&KEY_B){mode=0;cursor=0;}}
+  else if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
   else if(mode==1){
    if(k&KEY_UP)py-=4;if(k&KEY_DOWN)py+=4;if(k&KEY_LEFT)px-=4;if(k&KEY_RIGHT)px+=4;
    if(px<8)px=8;if(px>248)px=248;if(py<25)py=25;if(py>183)py=183;
