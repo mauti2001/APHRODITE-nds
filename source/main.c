@@ -1,4 +1,5 @@
 #include <nds.h>
+#include <nds/arm9/console.h>
 #include <stdio.h>
 #include <stdbool.h>
 
@@ -60,7 +61,7 @@ int main(void) {
     videoSetMode(MODE_0_2D);
     videoSetModeSub(MODE_0_2D);
     consoleDemoInit();
-    while (pmMainLoop()) {
+    while (1) {
         scanKeys();
         u16 k=keysDown();
         if (scene==INTRO || scene==SHOP || scene==WARDROBE || scene==BATTLE) {
