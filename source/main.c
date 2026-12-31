@@ -10,7 +10,7 @@
 
 static u16 *fb;
 static int px=120, py=142, city=0, coins=120, balls=5, outfit=0, starter=0;
-static int mode=6, cursor=0, hp=60, enemy=34, wins=0, caught=0, storyPage=0;
+static int mode=6, cursor=0, hp=60, enemy=34, wins=0, caught=0, storyPage=0, interior=0;
 static const char *cities[]={"AURALIA","ROMA","PARIGI","TOKYO","IL CAIRO","LONDRA","WASHINGTON","BRASILIA","BANGKOK","ATENE","NEW YORK - LEGA"};
 static const char *creatures[]={"BRILLU","IGNIX","IDROLIX"};
 static const char *wild[]={"MUSCHIO","FOLGORE","RIVULO"};
@@ -257,9 +257,20 @@ static void drawTown(void){
  player();
  rect(5,5,246,15,C(2,5,8));
 }
+static void drawInterior(void){
+ rect(0,0,256,192,C(5,8,11)); rect(8,8,240,176,C(22,20,16));
+ rect(14,14,228,164,C(17,18,17));
+ for(int y=18;y<178;y+=16) for(int x=18;x<238;x+=16){rect(x,y,14,14,((x/16+y/16)&1)?C(19,19,17):C(21,20,17));line(x,y+14,x+14,y+14,C(12,13,12));}
+ rect(8,8,240,12,C(8,13,18)); rect(8,8,12,176,C(8,13,18)); rect(236,8,12,176,C(8,13,18)); rect(8,172,240,12,C(8,13,18));
+ if(interior==0){rect(34,36,188,30,C(9,12,13));rect(38,40,180,22,C(23,18,12));rect(45,76,166,35,C(12,10,8));rect(50,80,156,27,C(25,20,13));for(int i=0;i<5;i++){rect(58+i*29,84,20,17,C(7+i,15,12));rect(61+i*29,87,14,11,C(20,18,10));}}
+ else if(interior==1){rect(28,30,200,30,C(8,15,18));rect(34,36,188,18,C(15,25,26));rect(42,78,172,52,C(8,13,16));rect(48,84,160,40,C(19,25,25));for(int i=0;i<3;i++){rect(62+i*48,91,32,25,C(8,17,19));rect(67+i*48,96,22,15,C(13,25,26));}}
+ else if(interior==2){rect(26,35,204,22,C(8,12,17));rect(32,41,192,10,C(18,23,26));rect(35,78,80,48,C(8,12,12));rect(41,84,68,36,C(23,20,17));rect(139,78,80,48,C(8,12,12));rect(145,84,68,36,C(23,20,17));}
+ else {rect(42,35,172,42,C(8,12,16));rect(48,41,160,30,C(20,22,23));rect(35,111,78,42,C(8,10,12));rect(41,117,66,30,C(23,17,13));rect(143,111,78,42,C(8,10,12));rect(149,117,66,30,C(23,17,13));}
+ rect(113,158,30,18,C(8,10,14));rect(118,162,20,14,C(16,12,9));blitSprite(px-16,py-39,32,40,player_front);
+}
 static void drawBattle(void){rect(0,0,256,192,C(13,20,28));rect(0,102,256,90,C(5,17,8));rect(0,92,256,12,C(9,25,12));rect(20,35,75,5,C(2,3,4));rect(20,40,75,22,C(22,24,18));rect(25,45,65,5,C(9,20,10));rect(161,110,75,5,C(2,3,4));rect(161,115,75,22,C(22,24,18));rect(166,120,65,5,C(9,20,10));}
 static void drawCreature(int x,int y,int kind){const u16 *s=kind==0?creature_green:(kind==1?creature_fire:creature_water);blitSprite(x-24,y-24,48,48,s);}
-static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caught)%3);drawCreature(65,145,starter);}else drawTown();}
+static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caught)%3);drawCreature(65,145,starter);}else if(mode==10)drawInterior();else drawTown();}
 
 int main(void){
  videoSetMode(MODE_FB0); vramSetBankA(VRAM_A_LCD); videoSetModeSub(MODE_0_2D); vramSetBankC(VRAM_C_SUB_BG); fb=(u16*)VRAM_A; consoleInit(NULL,0,BgType_Text4bpp,BgSize_T_256x256,31,0,false,true);
@@ -293,13 +304,13 @@ int main(void){
    if(k&KEY_START){mode=7;cursor=0;} if(k&KEY_Y){mode=8;}
    int nx=px,ny=py; if(k&KEY_UP)ny-=3;if(k&KEY_DOWN)ny+=3;if(k&KEY_LEFT)nx-=3;if(k&KEY_RIGHT)nx+=3; if(!blocked(nx,ny)){px=nx;py=ny;}
    if(k&KEY_X){mode=2;cursor=0;}
-   if(k&KEY_A){int b=buildingAtPlayer();if(b==0){mode=4;cursor=0;}else if(b==1){mode=9;cursor=0;}else if(b==2){mode=5;cursor=outfit;}else if(b==3){hp=60;mode=9;cursor=1;}else if(py>=80&&py<=115){mode=3;enemy=34;cursor=0;}}
+   if(k&KEY_A){int b=buildingAtPlayer();if(b>=0){interior=b;mode=10;cursor=0;}else if(py>=80&&py<=115){mode=3;enemy=34;cursor=0;}}
   }else if(mode==2){if(k&KEY_UP)cursor=(cursor+10)%11;if(k&KEY_DOWN)cursor=(cursor+1)%11;if(k&KEY_A){city=cursor;mode=1;px=120;py=142;}if(k&KEY_B)mode=1;}
   else if(mode==4){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){if(cursor==0&&coins>=80){coins-=80;balls+=5;}else if(cursor==1&&coins>=30){coins-=30;hp=60;}else mode=1;}if(k&KEY_B)mode=1;}
   else if(mode==5){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){int cost[3]={0,40,60};if(cursor==outfit||coins>=cost[cursor]){if(cursor!=outfit)coins-=cost[cursor];outfit=cursor;}}if(k&KEY_B)mode=1;}
   else if(mode==7){if(k&KEY_UP)cursor=(cursor+3)%4;if(k&KEY_DOWN)cursor=(cursor+1)%4;if(k&KEY_A){if(cursor==0)mode=1;else if(cursor==1)mode=8;else if(cursor==2){hp=60;mode=1;}else{mode=6;storyPage=0;}}if(k&KEY_B)mode=1;}
   else if(mode==8){if(k&KEY_B||k&KEY_A)mode=1;}
-  else if(mode==9){if(k&KEY_A||k&KEY_B)mode=1;}
+  else if(mode==9){if(k&KEY_A||k&KEY_B)mode=1;}\n  else if(mode==10){if(k&KEY_B){mode=1;px=120;py=142;}if(k&KEY_A){if(interior==0){mode=4;cursor=0;}else if(interior==1){mode=9;cursor=0;}else if(interior==2){mode=5;cursor=outfit;}else{hp=60;mode=1;px=120;py=142;}}}
   else if(mode==3){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){if(cursor==0){enemy-=16;hp-=6;if(enemy<=0){wins++;coins+=25;mode=1;}}else if(cursor==1&&balls>0){balls--;if(enemy<=22){caught++;mode=1;}else hp-=5;}else mode=1;if(hp<=0){hp=60;mode=1;}}if(k&KEY_B)mode=1;}
   if(redraw){
   render();consoleClear();
@@ -309,7 +320,7 @@ int main(void){
   else if(mode==4){printf("\x1b[3;4HEMPORIO DELLE SFERE");printf("\x1b[8;2H%s 5 sfere - 80 monete",cursor==0?">":" ");printf("\x1b[11;2H%s Cura - 30 monete",cursor==1?">":" ");printf("\x1b[14;2H%s Esci",cursor==2?">":" ");printf("\x1b[19;2HMonete:%d  Sfere:%d",coins,balls);}
   else if(mode==5){printf("\x1b[3;4HATELIER AURORA");for(int i=0;i<3;i++)printf("\x1b[%d;2H%s Abito %d",8+i*3,cursor==i?">":" ",i+1);printf("\x1b[19;2HMonete:%d",coins);}
   else if(mode==9){printf("\x1b[3;4HCENTRO AURALIA");printf("\x1b[7;2HLa tua squadra e in salute.");printf("\x1b[10;2HLe creature ti aspettano!");printf("\x1b[15;2HA o B per uscire");}
-  else if(mode==7){printf("\x1b[2;5HPAUSA - APHRODITE");printf("\x1b[6;3H%s Continua",cursor==0?">":" ");printf("\x1b[9;3H%s Diario e squadra",cursor==1?">":" ");printf("\x1b[12;3H%s Ripristina HP",cursor==2?">":" ");printf("\x1b[15;3H%s Torna al prologo",cursor==3?">":" ");printf("\x1b[21;2HA conferma  B indietro");}
+  else if(mode==10){const char *rooms[]={"EMPORIO - INTERNO","CENTRO CREATURE - INTERNO","ATELIER - INTERNO","CASA - INTERNO"};printf("\\x1b[2;4H%s",rooms[interior]);printf("\\x1b[7;2HSei entrato nell'edificio.");printf("\\x1b[11;2HA: interagisci con il banco");printf("\\x1b[15;2HB: esci dall'edificio");}\n  else if(mode==7){printf("\x1b[2;5HPAUSA - APHRODITE");printf("\x1b[6;3H%s Continua",cursor==0?">":" ");printf("\x1b[9;3H%s Diario e squadra",cursor==1?">":" ");printf("\x1b[12;3H%s Ripristina HP",cursor==2?">":" ");printf("\x1b[15;3H%s Torna al prologo",cursor==3?">":" ");printf("\x1b[21;2HA conferma  B indietro");}
   else if(mode==8){printf("\x1b[2;5HDIARIO DI VIAGGIO");printf("\x1b[5;2HCitta: %s",cities[city]);printf("\x1b[8;2HCompagno: %s",creatures[starter]);printf("\x1b[11;2HVittorie: %d  Catture: %d",wins,caught);printf("\x1b[14;2HMonete: %d  Sfere: %d",coins,balls);printf("\x1b[17;2HHP: %d/60  Abito: %d",hp,outfit+1);printf("\x1b[21;2HA/B indietro");}
   else if(mode==6){printf("\x1b[2;3H%s",storyTitle[storyPage]);printf("\x1b[6;2H%s",storyText[storyPage]);printf("\x1b[19;2HPagina %d/5",storyPage+1);printf("\x1b[22;2HA continua  B salta");}
   else if(mode==3){printf("\x1b[2;4HINCONTRO SELVATICO");printf("\x1b[5;2H%s  HP:%d",wild[(wins+caught)%3],enemy);printf("\x1b[10;2H%s  HP:%d",creatures[starter],hp);printf("\x1b[16;2H%s Attacca",cursor==0?">":" ");printf("\x1b[18;2H%s Usa sfera (%d)",cursor==1?">":" ",balls);printf("\x1b[20;2H%s Fuggi",cursor==2?">":" ");}
