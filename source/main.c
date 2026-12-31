@@ -9,10 +9,12 @@
 
 static u16 *fb;
 static int px=120, py=142, city=0, coins=120, balls=5, outfit=0, starter=0;
-static int mode=0, cursor=0, hp=60, enemy=34, wins=0, caught=0;
+static int mode=6, cursor=0, hp=60, enemy=34, wins=0, caught=0, storyPage=0;
 static const char *cities[]={"AURALIA","ROMA","PARIGI","TOKYO","IL CAIRO","LONDRA","WASHINGTON","BRASILIA","BANGKOK","ATENE","NEW YORK - LEGA"};
 static const char *creatures[]={"BRILLU","IGNIX","IDROLIX"};
 static const char *wild[]={"MUSCHIO","FOLGORE","RIVULO"};
+static const char *storyTitle[]={"PROLOGO - IL SEGNALE","IL PROFESSORE","LE TRE CREATURE","UNA MAPPA SPEZZATA","LA PROMESSA"};
+static const char *storyText[]={"Da secoli, le creature vivono\\nnascoste tra le regioni.","Stanotte un'antica luce ha\\nattraversato il cielo di Auralia.\\nIl professor Elio ti sta cercando.","Tre compagni custodiscono\\nenergie diverse. La loro origine\\ne' legata a un segreto perduto.","Undici citta' sono segnate sulla\\nmappa. In ognuna si nasconde\\nuna traccia delle Origini.","Scegli il tuo compagno. Il viaggio\\ncomincia oggi: scopri chi ha\\nrisvegliato il segnale."};
 
 static void rect(int x,int y,int w,int h,u16 c){ for(int j=0;j<h;j++) for(int i=0;i<w;i++) if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H) fb[(y+j)*256+x+i]=c; }
 static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;for(;;){if(x0>=0&&x0<W&&y0>=0&&y0<H)fb[y0*256+x0]=c;if(x0==x1&&y0==y1)break;int e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}}
@@ -31,7 +33,7 @@ int main(void){
  while(1){
   scanKeys();u16 k=keysDown();
   if(k) redraw=1;
-  if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
+  if(mode==6){if(k&(KEY_A|KEY_START)){storyPage++;if(storyPage>=5){mode=0;cursor=0;}}if(k&KEY_B){mode=0;cursor=0;}}\n  else if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
   else if(mode==1){
    if(k&KEY_UP)py-=4;if(k&KEY_DOWN)py+=4;if(k&KEY_LEFT)px-=4;if(k&KEY_RIGHT)px+=4;
    if(px<8)px=8;if(px>248)px=248;if(py<25)py=25;if(py>183)py=183;
