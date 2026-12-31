@@ -45,7 +45,7 @@ DEPS := $(OBJS_SOURCES:.o=.d)
 .PHONY: all clean
 all: $(ROM)
 $(ROM): $(ELF)
-	$(BLOCKSDS)/tools/ndstool/ndstool -c $@ -7 $(ARM7ELF) -9 $(ELF) "$(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)"
+	$(BLOCKSDS)/tools/ndstool/ndstool -c $@ -7 $(ARM7ELF) -9 $(ELF) -t "$(GAME_TITLE)" -h "$(GAME_SUBTITLE)" -a "$(GAME_AUTHOR)"
 $(ELF): $(OBJS_SOURCES)
 	@mkdir -p $(@D)
 	$(LD) -o $@ $(OBJS_SOURCES) $(LDFLAGS)
