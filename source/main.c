@@ -234,7 +234,7 @@ int main(void){
   render();consoleClear();
   if(mode==0){printf("\x1b[2;5HAPHRODITE");printf("\x1b[5;3HIL SEGRETO DELLE ORIGINI");printf("\x1b[10;3HScegli il compagno:");for(int i=0;i<3;i++)printf("\x1b[%d;4H%s %s",13+i*2,cursor==i?">":" ",creatures[i]);printf("\x1b[21;2HA conferma");}
   else if(mode==1){printf("\x1b[1;2H%s  MONETE:%d  SFERE:%d",cities[city],coins,balls);printf("\x1b[4;2H%s  HP:%d/60  ABITO:%d",creatures[starter],hp,outfit+1);printf("\x1b[7;2HA vicino a una porta: interagisci");printf("\x1b[10;2HX: viaggio tra le citta'");printf("\x1b[13;2HSTART: pausa   Y: diario");printf("\x1b[18;2HVittorie:%d  Catture:%d",wins,caught);}
-  else if(mode==2){printf("\x1b[2;4HVIAGGIO - SCEGLI CITTA'");for(int i=0;i<11;i++)printf("\x1b[%d;2H%s %s",5+i*1.5,cursor==i?">":" ",cities[i]);printf("\x1b[22;2HA viaggia  B indietro");}
+  else if(mode==2){printf("\x1b[2;4HVIAGGIO - SCEGLI CITTA'");for(int i=0;i<11;i++)printf("\x1b[%d;2H%s %s",5+i,cursor==i?">":" ",cities[i]);printf("\x1b[22;2HA viaggia  B indietro");}
   else if(mode==4){printf("\x1b[3;4HEMPORIO DELLE SFERE");printf("\x1b[8;2H%s 5 sfere - 80 monete",cursor==0?">":" ");printf("\x1b[11;2H%s Cura - 30 monete",cursor==1?">":" ");printf("\x1b[14;2H%s Esci",cursor==2?">":" ");printf("\x1b[19;2HMonete:%d  Sfere:%d",coins,balls);}
   else if(mode==5){printf("\x1b[3;4HATELIER AURORA");for(int i=0;i<3;i++)printf("\x1b[%d;2H%s Abito %d",8+i*3,cursor==i?">":" ",i+1);printf("\x1b[19;2HMonete:%d",coins);}
   else if(mode==9){printf("\x1b[3;4HCENTRO AURALIA");printf("\x1b[7;2HLa tua squadra e in salute.");printf("\x1b[10;2HLe creature ti aspettano!");printf("\x1b[15;2HA o B per uscire");}
