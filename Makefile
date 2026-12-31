@@ -2,10 +2,6 @@
 export BLOCKSDS ?= /opt/blocksds/core
 export BLOCKSDSEXT ?= /opt/blocksds/external
 export WONDERFUL_TOOLCHAIN ?= /opt/wonderful
-ARM_NONE_EABI_PATH ?= $(WONDERFUL_TOOLCHAIN)/toolchain/gcc-arm-none-eabi/bin/
-ifeq ($(wildcard $(ARM_NONE_EABI_PATH)arm-none-eabi-gcc),)
-ARM_NONE_EABI_PATH := $(shell dirname $(command -v arm-none-eabi-gcc))/
-endif
 
 NAME := APHRODITE
 GAME_TITLE := APHRODITE
@@ -29,7 +25,7 @@ ROM := $(NAME).nds
 SOUNDBANKINFODIR := $(BUILDDIR)/maxmod
 SOUNDBANKDIR := $(BUILDDIR)/maxmod
 MMUTIL_FLAGS :=
-PREFIX := $(ARM_NONE_EABI_PATH)arm-none-eabi-
+PREFIX := arm-none-eabi-
 CC := $(PREFIX)gcc
 LD := $(PREFIX)gcc
 OBJDUMP := $(PREFIX)objdump
