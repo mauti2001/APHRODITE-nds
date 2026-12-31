@@ -44,25 +44,19 @@ static int blocked(int x,int y){
 static void rect(int x,int y,int w,int h,u16 c){ for(int j=0;j<h;j++) for(int i=0;i<w;i++) if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H) fb[(y+j)*256+x+i]=c; }
 static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;for(;;){if(x0>=0&&x0<W&&y0>=0&&y0<H)fb[y0*256+x0]=c;if(x0==x1&&y0==y1)break;int e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}}
 static void tree(int x,int y){
- /* Layered, rounded pixel-art canopy with a visible trunk and cast shadow. */
- rect(x+5,y+25,10,4,C(4,10,5));
- rect(x+10,y+17,5,15,C(12,10,6));
- rect(x+2,y+11,21,17,C(2,12,5));
- rect(x+5,y+5,17,18,C(3,16,6));
- rect(x+10,y+1,11,15,C(5,19,7));
- rect(x+7,y+9,5,6,C(9,24,9));
- rect(x+15,y+6,4,5,C(8,23,8));
- rect(x+3,y+17,5,5,C(4,19,7));
- rect(x+17,y+18,5,5,C(2,13,5));
- rect(x+12,y+13,3,3,C(11,26,10));
+ /* Dedicated transparent tree sprite with layered foliage and a cast shadow. */
+ blitSprite(x,y,48,64,tree_sprite);
 }
 static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rect(x+3,y+20,46,28,wall);rect(x-2,y+9,56,14,roof);rect(x+21,y+32,11,19,C(8,10,14));rect(x+7,y+27,10,9,C(17,24,28));rect(x+36,y+27,10,9,C(17,24,28));line(x+1,y+21,x+1,y+48,C(25,25,20));}
 static void player(void){ blitSprite(px-16,py-39,32,40,player_front); if(outfit==1) rect(px-9,py-15,18,8,C(4,20,10)); if(outfit==2) rect(px-9,py-15,18,8,C(20,8,22)); }
 static void flower(int x,int y,u16 colour);
 static void ground(void){
  rect(0,0,256,192,C(12,23,11));
- for(int y=0;y<192;y+=4)for(int x=0;x<256;x+=4){unsigned int n=(unsigned int)(x*37u+y*71u+x*y*11u+city*173u);if(n%4==0)rect(x,y,2,2,C(15,26,12));if(n%13==0)rect(x+1,y+2,2,1,C(8,18,9));if(n%47==0)rect(x+2,y,2,2,C(21,28,12));}
+ /* Tile-based ground: textured grass and stone paths, not flat colour blocks. */
+ for(int ty=0;ty<192;ty+=32)for(int tx=0;tx<256;tx+=32)blitSprite(tx,ty,32,32,grass_tile);
  rect(0,77,256,37,C(5,12,12));rect(0,80,256,31,C(26,23,18));rect(109,0,38,192,C(5,12,12));rect(112,0,32,192,C(26,23,18));
+ for(int ty=0;ty<192;ty+=32)blitSprite(112,ty,32,32,path_tile);
+ for(int tx=0;tx<256;tx+=32)blitSprite(tx,80,32,32,path_tile);
  for(int x=0;x<256;x+=16){rect(x,82,12,3,C(30,27,22));rect(x+6,103,9,3,C(21,20,17));}
  for(int y=0;y<192;y+=16){rect(115,y,3,12,C(30,27,22));rect(138,y+6,3,9,C(21,20,17));}
  rect(78,48,31,16,C(20,19,16));rect(147,48,31,16,C(20,19,16));rect(78,127,31,16,C(20,19,16));rect(147,127,31,16,C(20,19,16));
