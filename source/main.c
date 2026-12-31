@@ -33,13 +33,15 @@ static int buildingAtPlayer(void){
 }
 static int blocked(int x,int y){
  if(x<12||x>244||y<28||y>184) return 1;
- /* Building footprints: leave a clear entrance in front of every door. */
- if(x>12&&x<78&&y>12&&y<70) return 1;
- if(x>178&&x<244&&y>12&&y<70) return 1;
- if(x>12&&x<78&&y>119&&y<179) return 1;
- if(x>178&&x<244&&y>119&&y<179) return 1;
- /* Dense tree belts at the far edges of the town. */
- if((x<27||x>229)&&y<74) return 1;
+ /* Solid building footprints, with a walkable approach to each entrance. */
+ if(x>12&&x<76&&y>12&&y<69) return 1;
+ if(x>177&&x<246&&y>9&&y<68) return 1;
+ if(x>13&&x<75&&y>124&&y<181) return 1;
+ if(x>178&&x<244&&y>122&&y<181) return 1;
+ /* Tree trunks at the map boundary. */
+ if((x<22||x>235)&&(y<76||y>140)) return 1;
+ /* Fountain basin is solid; players can walk around its rim. */
+ if(x>118&&x<138&&y>82&&y<108) return 1;
  return 0;
 }
 
@@ -61,36 +63,38 @@ static void tree(int x,int y){
 static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rect(x+3,y+20,46,28,wall);rect(x-2,y+9,56,14,roof);rect(x+21,y+32,11,19,C(8,10,14));rect(x+7,y+27,10,9,C(17,24,28));rect(x+36,y+27,10,9,C(17,24,28));line(x+1,y+21,x+1,y+48,C(25,25,20));}
 static void player(void){ blitSprite(px-16,py-39,32,40,player_front); if(outfit==1) rect(px-9,py-15,18,8,C(4,20,10)); if(outfit==2) rect(px-9,py-15,18,8,C(20,8,22)); }
 static void ground(void){
- /* Continuous turf base: no visible 32-pixel checkerboard seams. */
- rect(0,0,256,192,C(7,18,6));
- /* Dappled grass: varied blades, tiny flowers and darker ground patches. */
+ /* Layered grass base with irregular patches and scattered blades. */
+ rect(0,0,256,192,C(8,20,7));
  for(int y=0;y<192;y+=4) for(int x=0;x<256;x+=4){
-  unsigned int n=(unsigned int)(x*37+y*71+(x*y*3)+city*97);
-  if((n%5)==0) rect(x+(n%3),y+(n%2),2,1,C(9,21,7));
-  if((n%11)==0) rect(x+2,y+1,2,2,C(5,15,5));
-  if((n%47)==0) rect(x+1,y+2,2,2,C(22,19,10));
+  unsigned int n=(unsigned int)(x*37+y*71+x*y*3+city*97);
+  if(n%4==0) rect(x+(n%3),y+(n%2),2,1,C(10,23,8));
+  if(n%9==0) rect(x+1,y+2,2,1,C(5,15,5));
+  if(n%41==0) rect(x+2,y,2,2,C(19,22,9));
  }
- /* A broad paved avenue with a softer verge and no tile seams. */
- rect(0,77,256,39,C(12,18,12));
- rect(0,80,256,33,C(22,18,12));
- for(int x=5;x<256;x+=22){
-  rect(x,82,2,2,C(25,21,15)); rect(x+8,107,3,2,C(18,15,11));
- }
- /* Cross street and a small central square. */
- rect(108,0,40,192,C(12,18,12));
- rect(111,0,34,192,C(22,18,12));
- rect(113,79,30,34,C(24,20,14));
- rect(116,82,24,28,C(26,22,16));
- /* Kerbs, grass verges and paving highlights. */
- line(0,76,255,76,C(4,14,5)); line(0,116,255,116,C(4,14,5));
- line(107,0,107,191,C(4,14,5)); line(148,0,148,191,C(4,14,5));
- line(0,79,255,79,C(17,27,10)); line(0,113,255,113,C(17,27,10));
- line(111,0,111,191,C(17,27,10)); line(145,0,145,191,C(17,27,10));
- /* Small paving stones in the plaza, not a rigid grid. */
- for(int i=0;i<5;i++){line(117+i*5,85,117+i*5,107,C(21,18,13));}
- line(117,94,139,94,C(21,18,13));
-}
-static void flower(int x,int y,u16 colour){
+ /* Irregular pedestrian paths join the houses to the central square. */
+ rect(0,83,256,28,C(16,18,14));
+ rect(0,86,256,22,C(24,21,16));
+ rect(113,0,30,192,C(16,18,14));
+ rect(116,0,24,192,C(24,21,16));
+ /* Side paths branch toward the buildings instead of forming a rigid grid. */
+ rect(65,49,47,14,C(16,18,14)); rect(68,52,44,8,C(24,21,16));
+ rect(144,49,47,14,C(16,18,14)); rect(144,52,44,8,C(24,21,16));
+ rect(65,128,47,14,C(16,18,14)); rect(68,128,44,8,C(24,21,16));
+ rect(144,128,47,14,C(16,18,14)); rect(144,128,44,8,C(24,21,16));
+ /* Soft road edging and worn paving flecks. */
+ line(0,82,255,82,C(4,13,5)); line(0,112,255,112,C(4,13,5));
+ line(112,0,112,191,C(4,13,5)); line(143,0,143,191,C(4,13,5));
+ for(int x=4;x<256;x+=17){rect(x,91,2,1,C(28,24,18));rect(x+7,103,2,1,C(19,17,14));}
+ for(int y=8;y<192;y+=19){rect(125,y,2,2,C(28,24,18));}
+ /* Central paved plaza with a rounded garden/fountain island. */
+ rect(104,72,48,48,C(13,16,12));
+ rect(108,75,40,42,C(28,25,19));
+ rect(111,78,34,36,C(24,22,18));
+ rect(119,85,18,22,C(5,17,20));
+ rect(122,88,12,16,C(8,24,27));
+ rect(125,91,6,10,C(13,29,30));
+ rect(127,87,2,2,C(29,29,24));
+}static void flower(int x,int y,u16 colour){
  rect(x,y,2,2,colour); rect(x+3,y+2,2,2,C(24,22,10));
 }
 static void shrub(int x,int y){
@@ -111,49 +115,95 @@ static void npc(int x,int y,u16 coat){
  rect(x-4,y+1,8,7,coat); rect(x-4,y+7,3,4,C(7,8,12));
  rect(x+1,y+7,3,4,C(7,8,12)); rect(x-2,y-6,2,2,C(3,5,8));
 }
+static void drawHouseDetail(int x,int y,u16 roof,u16 wall,int style){
+ /* Original layered house facade, with roof ridge, eaves, windows and door. */
+ rect(x+2,y+22,58,39,C(3,8,7));
+ rect(x+5,y+25,52,32,wall);
+ rect(x,y+15,62,15,roof);
+ rect(x+5,y+9,52,12,roof);
+ rect(x+12,y+5,38,7,roof);
+ line(x+3,y+22,x+58,y+22,C(28,24,17));
+ line(x+7,y+28,x+54,y+28,C(25,24,20));
+ rect(x+25,y+36,13,21,C(8,10,14));
+ rect(x+27,y+38,9,17,C(17,11,7));
+ rect(x+9,y+33,11,12,C(7,14,20)); rect(x+10,y+34,9,10,C(13,24,29));
+ line(x+14,y+34,x+14,y+44,C(25,27,25)); line(x+10,y+39,x+19,y+39,C(25,27,25));
+ rect(x+43,y+33,11,12,C(7,14,20)); rect(x+44,y+34,9,10,C(13,24,29));
+ line(x+48,y+34,x+48,y+44,C(25,27,25)); line(x+44,y+39,x+53,y+39,C(25,27,25));
+ if(style==0){rect(x+25,y+10,13,4,C(29,24,18));rect(x+29,y+7,5,4,C(29,24,18));}
+ if(style==1){rect(x+23,y+11,16,4,C(28,28,25));rect(x+26,y+8,10,3,C(28,28,25));}
+ if(style==2){rect(x+20,y+10,22,4,C(27,20,10));rect(x+25,y+7,12,3,C(27,20,10));}
+}
+static void drawLab(int x,int y){
+ /* Professor Elio's research house: larger and visually distinct. */
+ rect(x+2,y+24,66,42,C(3,8,8)); rect(x+5,y+27,60,35,C(19,22,23));
+ rect(x,y+17,70,15,C(8,18,25)); rect(x+5,y+10,60,12,C(10,22,29));
+ rect(x+13,y+4,44,9,C(12,25,30));
+ line(x+4,y+24,x+65,y+24,C(27,28,25));
+ rect(x+27,y+39,16,23,C(7,10,15)); rect(x+29,y+41,12,19,C(14,24,28));
+ rect(x+8,y+34,14,14,C(6,14,20)); rect(x+9,y+35,12,12,C(14,25,29));
+ rect(x+48,y+34,12,14,C(6,14,20)); rect(x+49,y+35,10,12,C(14,25,29));
+ rect(x+24,y+1,22,8,C(21,27,27)); rect(x+27,y-2,16,4,C(25,28,25));
+ rect(x+29,y+3,12,3,C(8,23,24));
+}
+static void drawMarket(int x,int y){
+ /* Small market kiosk with a striped awning and a readable sign. */
+ rect(x+2,y+18,55,35,C(4,8,7)); rect(x+5,y+22,49,28,C(22,20,14));
+ rect(x,y+12,60,12,C(10,13,16)); rect(x+3,y+14,54,8,C(25,23,18));
+ for(int i=0;i<6;i++) rect(x+4+i*9,y+14,5,8,(i%2)?C(25,25,22):C(26,12,12));
+ rect(x+9,y+28,42,5,C(8,13,14)); rect(x+12,y+31,36,3,C(18,24,23));
+ rect(x+23,y+39,14,14,C(8,10,12));
+ rect(x+16,y+5,28,7,C(7,13,16)); rect(x+18,y+6,24,5,C(26,23,16));
+}
+static void drawFountain(void){
+ /* Decorative fountain in the square, with water highlights. */
+ rect(119,83,18,24,C(7,12,11));
+ rect(121,85,14,20,C(23,24,21));
+ rect(123,87,10,16,C(8,21,25));
+ rect(125,89,6,12,C(11,26,30));
+ rect(127,91,2,2,C(29,29,28));
+ rect(124,96,8,2,C(18,29,30));
+ rect(117,82,22,2,C(25,25,22)); rect(117,105,22,2,C(25,25,22));
+}
 static void drawTown(void){
  ground();
- /* A more natural tree line: staggered crowns, not square green blocks. */
- tree(0,0); tree(27,0); tree(55,0); tree(83,0); tree(173,0); tree(201,0); tree(229,0);
- tree(0,142); tree(28,146); tree(57,142); tree(174,145); tree(202,141); tree(230,146);
- tree(0,55); tree(229,54); tree(0,111); tree(229,111);
- /* Low garden borders and small planted beds around each home. */
- for(int x=82;x<108;x+=7){shrub(x,28);shrub(x,145);}
- for(int x=154;x<178;x+=7){shrub(x,28);shrub(x,145);}
- line(82,42,104,42,C(4,12,5)); line(153,42,176,42,C(4,12,5));
- line(82,156,104,156,C(4,12,5)); line(153,156,176,156,C(4,12,5));
- /* Landscaped gardens, hedges and flower clusters around the homes. */
- shrub(82,24); shrub(96,25); shrub(157,24); shrub(171,25);
- shrub(82,151); shrub(96,151); shrub(157,151); shrub(171,151);
- flower(84,69,C(29,12,14)); flower(94,66,C(27,25,8)); flower(101,70,C(12,18,30));
- flower(154,65,C(12,18,30)); flower(164,68,C(29,12,14)); flower(173,70,C(27,25,8));
- flower(84,121,C(29,12,14)); flower(96,125,C(27,25,8)); flower(164,124,C(12,18,30));
- flower(88,47,C(28,22,15)); flower(98,51,C(28,22,15)); flower(159,47,C(28,22,15));
- flower(169,51,C(28,22,15)); flower(88,164,C(28,22,15)); flower(169,165,C(28,22,15));
- /* Four neighbourhood buildings frame a real central street. */
- blitSprite(14,12,64,64,house_red);
- blitSprite(178,12,64,64,house_blue);
- blitSprite(14,116,64,64,house_yellow);
- blitSprite(178,116,64,64,house_red);
- /* Small street details and town life. */
- lamp(101,72); lamp(151,116); lamp(220,82);
- signpost(105,139);
- rect(83,83,17,3,C(10,13,9)); rect(85,86,13,2,C(18,15,10)); /* bench */
- rect(158,83,17,3,C(10,13,9)); rect(160,86,13,2,C(18,15,10));
- npc(91,96,C(8,17,25)); npc(164,96,C(23,12,5));
- /* City-specific accents: each destination now has its own identity. */
- if(city==1){ /* Roma: warm stone and civic banners */ rect(118,77,20,2,C(27,18,10)); flower(125,94,C(28,18,8)); }
- else if(city==2){ /* Parigi: lilac flower beds */ flower(119,69,C(23,12,28)); flower(133,69,C(23,12,28)); }
- else if(city==3){ /* Tokyo: cherry-blossom accents */ flower(118,121,C(31,20,25)); flower(135,121,C(31,20,25)); }
- else if(city==4){ /* Il Cairo: oasis details */ rect(118,87,20,3,C(8,18,23)); rect(121,90,14,2,C(10,22,27)); }
- else if(city==5){ /* Londra: classic street lamps */ lamp(82,76); lamp(166,116); }
- else if(city==6){ /* Washington: formal green square */ shrub(118,67); shrub(132,67); }
- else if(city==7){ /* Brasilia: tropical flower beds */ flower(118,125,C(30,18,5)); flower(135,125,C(10,20,29)); }
- else if(city==8){ /* Bangkok: golden plaza */ rect(119,88,18,2,C(29,23,9)); }
- else if(city==9){ /* Atene: marble-like plaza */ rect(118,86,20,2,C(26,26,22)); rect(118,106,20,2,C(26,26,22)); }
- else if(city==10){ /* New York: bright avenue markings */ line(127,80,127,112,C(25,24,17)); line(128,80,128,112,C(25,24,17)); }
+ /* Perimeter trees and curved garden clusters frame the neighbourhood. */
+ tree(0,0); tree(28,0); tree(57,0); tree(86,0); tree(171,0); tree(200,0); tree(229,0);
+ tree(0,145); tree(29,146); tree(58,145); tree(171,145); tree(200,145); tree(229,145);
+ tree(0,48); tree(0,112); tree(229,48); tree(229,112);
+ /* Four distinctly designed buildings replace the repeated house sprites. */
+ drawHouseDetail(13,13,C(22,12,10),C(26,23,17),0);  /* red-roof home */
+ drawLab(178,10);                                  /* professor's lab */
+ drawMarket(14,124);                               /* neighbourhood shop */
+ drawHouseDetail(179,122,C(12,16,23),C(25,22,16),2); /* blue-roof home */
+ /* Garden borders, fences, hedges and flower beds. */
+ for(int x=79;x<108;x+=7){shrub(x,28);shrub(x,147);}
+ for(int x=148;x<178;x+=7){shrub(x,28);shrub(x,147);}
+ line(80,43,105,43,C(3,12,5)); line(150,43,175,43,C(3,12,5));
+ line(80,157,105,157,C(3,12,5)); line(150,157,175,157,C(3,12,5));
+ flower(83,68,C(29,12,14)); flower(94,66,C(27,25,8)); flower(101,70,C(12,18,30));
+ flower(154,66,C(12,18,30)); flower(164,68,C(29,12,14)); flower(173,70,C(27,25,8));
+ flower(83,119,C(29,12,14)); flower(96,123,C(27,25,8)); flower(165,120,C(12,18,30));
+ /* Benches, lanterns, notice board and a path-side sign. */
+ lamp(91,74); lamp(160,115); lamp(215,87); lamp(39,87);
+ rect(77,94,17,3,C(7,10,8)); rect(79,97,13,2,C(18,14,10));
+ rect(165,94,17,3,C(7,10,8)); rect(167,97,13,2,C(18,14,10));
+ signpost(151,133);
+ drawFountain();
+ /* Residents occupy different parts of the square. */
+ npc(91,99,C(8,17,25)); npc(166,99,C(23,12,5)); npc(73,61,C(12,19,9));
+ /* A city identity accent changes by destination. */
+ if(city==1){rect(119,77,18,3,C(26,18,10));flower(126,111,C(29,20,9));}
+ else if(city==2){flower(117,76,C(24,12,28));flower(137,76,C(24,12,28));}
+ else if(city==3){flower(117,118,C(31,20,25));flower(137,118,C(31,20,25));}
+ else if(city==4){rect(119,88,18,3,C(8,18,23));}
+ else if(city==5){lamp(72,75);lamp(184,115);}
+ else if(city==6){shrub(118,68);shrub(135,68);}
+ else if(city==7){flower(117,119,C(30,18,5));flower(137,119,C(10,20,29));}
+ else if(city==8){rect(119,84,18,2,C(29,23,9));}
+ else if(city==9){line(117,80,139,80,C(26,26,22));line(117,113,139,113,C(26,26,22));}
+ else if(city==10){line(127,84,127,110,C(25,24,17));}
  player();
- /* Top-screen location strip. */
  rect(5,5,246,15,C(2,5,8));
 }
 static void drawBattle(void){rect(0,0,256,192,C(13,20,28));rect(0,102,256,90,C(5,17,8));rect(0,92,256,12,C(9,25,12));rect(20,35,75,5,C(2,3,4));rect(20,40,75,22,C(22,24,18));rect(25,45,65,5,C(9,20,10));rect(161,110,75,5,C(2,3,4));rect(161,115,75,22,C(22,24,18));rect(166,120,65,5,C(9,20,10));}
