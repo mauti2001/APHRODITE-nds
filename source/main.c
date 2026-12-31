@@ -211,10 +211,30 @@ static void drawCreature(int x,int y,int kind){const u16 *s=kind==0?creature_gre
 static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caught)%3);drawCreature(65,145,starter);}else drawTown();}
 
 int main(void){
- videoSetMode(MODE_FB0); vramSetBankA(VRAM_A_LCD); videoSetModeSub(MODE_0_2D); fb=(u16*)VRAM_A; consoleInit(NULL,0,BgType_Text4bpp,BgSize_T_256x256,31,0,false,true);
+ videoSetMode(MODE_FB0); vramSetBankA(VRAM_A_LCD); videoSetModeSub(MODE_0_2D); vramSetBankC(VRAM_C_SUB_BG); fb=(u16*)VRAM_A; consoleInit(NULL,0,BgType_Text4bpp,BgSize_T_256x256,31,0,false,true);
  int redraw=1;
  while(1){
   scanKeys();u16 k=keysDownRepeat();
+  /* Touch controls belong to the lower DS screen. A tap selects and confirms. */
+  if(keysDown() & KEY_TOUCH){
+   touchPosition touch; touchRead(&touch);
+   int row=touch.py/8;
+   if(mode==1){
+    if(touch.py<58) k|=KEY_X;
+    else if(touch.py<96) k|=KEY_START;
+    else if(touch.py<132) k|=KEY_Y;
+    else k|=KEY_A;
+   }else if(mode==0){
+    cursor=touch.py<112?0:(touch.py<152?1:2); k|=KEY_A;
+   }else if(mode==2){
+    cursor=row-5; if(cursor<0)cursor=0;if(cursor>10)cursor=10;k|=KEY_A;
+   }else if(mode==4||mode==5||mode==3){
+    cursor=(touch.py/8-(mode==3?15:8));
+    if(cursor<0)cursor=0;if(cursor>(mode==3?2:2))cursor=mode==3?2:2;k|=KEY_A;
+   }else if(mode==7){
+    cursor=(touch.py/8)-6;if(cursor<0)cursor=0;if(cursor>3)cursor=3;k|=KEY_A;
+   }else if(mode==8||mode==9||mode==6){k|=KEY_A;}
+  }
   if(k) redraw=1;
   if(mode==6){if(k&(KEY_A|KEY_START)){storyPage++;if(storyPage>=5){mode=0;cursor=0;}}if(k&KEY_B){mode=0;cursor=0;}}
   else if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
