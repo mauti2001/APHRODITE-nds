@@ -48,20 +48,76 @@ static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rec
 static void player(void){ blitSprite(px-16,py-39,32,40,player_front); if(outfit==1) rect(px-9,py-15,18,8,C(4,20,10)); if(outfit==2) rect(px-9,py-15,18,8,C(20,8,22)); }
 static void ground(void){
  for(int y=0;y<192;y+=32) for(int x=0;x<256;x+=32) blitSprite(x,y,32,32,grass_tile);
- for(int x=0;x<256;x+=32) blitSprite(x,80,32,32,path_tile);
- for(int x=0;x<256;x+=32) blitSprite(x,112,32,32,path_tile);
+ /* Main avenue and the north-south crossing make the town feel connected. */
+ for(int x=0;x<256;x+=32) {
+  blitSprite(x,80,32,32,path_tile);
+  blitSprite(x,112,32,32,path_tile);
+ }
+ for(int y=0;y<192;y+=32) {
+  blitSprite(112,y,32,32,path_tile);
+  blitSprite(144,y,32,32,path_tile);
+ }
+ /* Kerbs, paving seams and a central plaza. */
+ line(0,79,255,79,C(9,24,10)); line(0,113,255,113,C(9,24,10));
+ line(111,0,111,191,C(9,24,10)); line(145,0,145,191,C(9,24,10));
+ rect(116,84,24,24,C(17,19,13));
+ rect(119,87,18,18,C(20,21,15));
+}
+static void flower(int x,int y,u16 colour){
+ rect(x,y,2,2,colour); rect(x+3,y+2,2,2,C(24,22,10));
+}
+static void shrub(int x,int y){
+ rect(x,y+5,12,7,C(3,14,5)); rect(x+2,y+2,8,7,C(5,21,7));
+ rect(x+4,y+3,2,2,C(12,27,9));
+}
+static void lamp(int x,int y){
+ rect(x+3,y+8,2,12,C(8,10,12)); rect(x,y+4,8,5,C(24,22,12));
+ rect(x+2,y+5,4,2,C(31,29,18));
+}
+static void signpost(int x,int y){
+ rect(x+5,y+7,2,12,C(8,10,7)); rect(x,y+2,12,7,C(18,12,5));
+ rect(x+1,y+3,10,5,C(25,20,10));
+}
+static void npc(int x,int y,u16 coat){
+ /* Small town resident, deliberately readable at DS resolution. */
+ rect(x-5,y-3,10,11,C(4,5,7)); rect(x-4,y-8,8,7,C(22,16,11));
+ rect(x-4,y+1,8,7,coat); rect(x-4,y+7,3,4,C(7,8,12));
+ rect(x+1,y+7,3,4,C(7,8,12)); rect(x-2,y-6,2,2,C(3,5,8));
 }
 static void drawTown(void){
  ground();
+ /* Tree-lined neighbourhoods and planted corners. */
  blitSprite(4,5,48,64,tree_sprite);
  blitSprite(202,5,48,64,tree_sprite);
  blitSprite(208,122,48,64,tree_sprite);
  blitSprite(8,122,48,64,tree_sprite);
+ shrub(82,25); shrub(158,25); shrub(82,151); shrub(158,151);
+ flower(91,62,C(29,12,14)); flower(101,66,C(27,25,8));
+ flower(153,61,C(12,18,30)); flower(162,67,C(29,12,14));
+ flower(92,126,C(29,12,14)); flower(162,128,C(27,25,8));
+ /* Four distinct landmarks around the central square. */
  blitSprite(14,12,64,64,house_red);
  blitSprite(178,12,64,64,house_blue);
  blitSprite(14,116,64,64,house_yellow);
  blitSprite(178,116,64,64,house_red);
+ /* Street furniture, notice board and residents. */
+ lamp(105,71); lamp(151,116);
+ signpost(105,139);
+ npc(91,96,C(8,17,25));
+ npc(164,96,C(23,12,5));
+ /* City-specific accents: each destination now has its own identity. */
+ if(city==1){ /* Roma: warm stone and civic banners */ rect(118,77,20,2,C(27,18,10)); flower(125,94,C(28,18,8)); }
+ else if(city==2){ /* Parigi: lilac flower beds */ flower(119,69,C(23,12,28)); flower(133,69,C(23,12,28)); }
+ else if(city==3){ /* Tokyo: cherry-blossom accents */ flower(118,121,C(31,20,25)); flower(135,121,C(31,20,25)); }
+ else if(city==4){ /* Il Cairo: oasis details */ rect(118,87,20,3,C(8,18,23)); rect(121,90,14,2,C(10,22,27)); }
+ else if(city==5){ /* Londra: classic street lamps */ lamp(82,76); lamp(166,116); }
+ else if(city==6){ /* Washington: formal green square */ shrub(118,67); shrub(132,67); }
+ else if(city==7){ /* Brasilia: tropical flower beds */ flower(118,125,C(30,18,5)); flower(135,125,C(10,20,29)); }
+ else if(city==8){ /* Bangkok: golden plaza */ rect(119,88,18,2,C(29,23,9)); }
+ else if(city==9){ /* Atene: marble-like plaza */ rect(118,86,20,2,C(26,26,22)); rect(118,106,20,2,C(26,26,22)); }
+ else if(city==10){ /* New York: bright avenue markings */ line(127,80,127,112,C(25,24,17)); line(128,80,128,112,C(25,24,17)); }
  player();
+ /* Top-screen location strip. */
  rect(5,5,246,15,C(2,5,8));
 }
 static void drawBattle(void){rect(0,0,256,192,C(13,20,28));rect(0,102,256,90,C(5,17,8));rect(0,92,256,12,C(9,25,12));rect(20,35,75,5,C(2,3,4));rect(20,40,75,22,C(22,24,18));rect(25,45,65,5,C(9,20,10));rect(161,110,75,5,C(2,3,4));rect(161,115,75,22,C(22,24,18));rect(166,120,65,5,C(9,20,10));}
