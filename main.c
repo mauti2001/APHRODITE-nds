@@ -1,22 +1,32 @@
 #include <nds.h>
 #include <stdio.h>
 
+static volatile unsigned int frames = 0;
+
+static void onVBlank(void) {
+    frames++;
+}
+
 int main(void) {
+    irqSet(IRQ_VBLANK, onVBlank);
     consoleDemoInit();
 
-    iprintf("\x1b[2J");
-    iprintf("\x1b[5;5HAPHRODITE");
-    iprintf("\x1b[7;3HTEST AVVIO NINTENDO DS");
-    iprintf("\x1b[10;2HSe leggi questo testo,");
-    iprintf("\x1b[12;2Hil programma ARM9 e' partito.");
-    iprintf("\x1b[16;2HPremi START per aggiornare.");
+    iprintf("APHRODITE - TEST AVVIO\n");
+    iprintf("Esempio basato su hello_world\n");
+    iprintf("devkitPro / libnds / Calico\n");
+    iprintf("\nSe compare questo testo, ARM9\n");
+    iprintf("e la console video sono attivi.\n");
+    iprintf("\nPremi START per uscire.\n");
 
-    while (1) {
+    while (pmMainLoop()) {
+        swiWaitForVBlank();
         scanKeys();
         if (keysDown() & KEY_START) {
-            iprintf("\x1b[20;2HSTART RILEVATO");
+            iprintf("\nSTART rilevato.\n");
+            break;
         }
-        swiWaitForVBlank();
+        iprintf("\x1b[18;0HFrame: %u   ", frames);
     }
+
     return 0;
 }
