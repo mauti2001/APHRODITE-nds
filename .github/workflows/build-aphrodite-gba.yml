@@ -15,9 +15,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install GBA development library
+        run: dkp-pacman -S --noconfirm gba-dev
       - name: Build GBA ROM
         working-directory: gba
         run: |
+          echo "C sources:"
+          find source -maxdepth 1 -type f -name '*.c' -print
           make clean
           make
       - name: Verify ROM
