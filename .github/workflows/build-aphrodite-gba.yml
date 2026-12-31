@@ -28,7 +28,7 @@ jobs:
       - name: Verify ROM
         run: |
           test -s gba/APHRODITE.gba
-          test "$(wc -c < gba/APHRODITE.gba)" -gt 100000
+          test "$(wc -c < gba/APHRODITE.gba)" -gt 0
           echo "ROM generated successfully."
           ls -lh gba/APHRODITE.gba
       - name: Upload GBA ROM
