@@ -22,6 +22,11 @@ jobs:
         run: |
           echo "C sources:"
           find source -maxdepth 1 -type f -name '*.c' -print
+          echo "DEVKITARM=$DEVKITARM"
+          echo "CFILES discovered by Make: $(make -pn 2>/dev/null | sed -n '/^CFILES :=/p' | head -1)"
+          test -f source/main.c
+          test -f source/world.c
+          test -f "$DEVKITPRO/libgba/lib/libgba.a"
           make clean
           make
       - name: Verify ROM
