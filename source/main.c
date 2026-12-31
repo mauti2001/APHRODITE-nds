@@ -58,6 +58,7 @@ static void tree(int x,int y){
 }
 static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rect(x+3,y+20,46,28,wall);rect(x-2,y+9,56,14,roof);rect(x+21,y+32,11,19,C(8,10,14));rect(x+7,y+27,10,9,C(17,24,28));rect(x+36,y+27,10,9,C(17,24,28));line(x+1,y+21,x+1,y+48,C(25,25,20));}
 static void player(void){ blitSprite(px-16,py-39,32,40,player_front); if(outfit==1) rect(px-9,py-15,18,8,C(4,20,10)); if(outfit==2) rect(px-9,py-15,18,8,C(20,8,22)); }
+static void flower(int x,int y,u16 colour);
 static void ground(void){
  rect(0,0,256,192,C(12,23,11));
  for(int y=0;y<192;y+=4)for(int x=0;x<256;x+=4){unsigned int n=(unsigned int)(x*37u+y*71u+x*y*11u+city*173u);if(n%4==0)rect(x,y,2,2,C(15,26,12));if(n%13==0)rect(x+1,y+2,2,1,C(8,18,9));if(n%47==0)rect(x+2,y,2,2,C(21,28,12));}
