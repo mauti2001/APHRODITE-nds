@@ -1,215 +1,139 @@
 #include <nds.h>
 #include <stdio.h>
-#include <string.h>
 
-typedef enum { MODE_INTRO, MODE_CITY, MODE_BATTLE, MODE_MENU, MODE_SHOP, MODE_OUTFITS } Mode;
-typedef struct { const char *name; int hp, maxhp, power, type; } Creature;
+typedef enum { INTRO, TOWN, SHOP, WARDROBE, BATTLE } Scene;
 
-static Mode mode = MODE_INTRO;
-static int px = 12, py = 9, coins = 120, spheres = 5, teamCount = 1;
-static int starter = 0, selected = 0, enemyHp = 34, enemyIndex = 0;
+static Scene scene = INTRO;
+static int choice = 0;
+static int coins = 120;
+static int balls = 5;
+static int x = 12, y = 8;
+static int hp = 60, enemy_hp = 34;
 static int outfit = 0;
-static Creature team[3];
-static const char *starterNames[3] = {"Brillu", "Ignix", "Idrolix"};
-static const char *typeNames[3] = {"ERBA", "FUOCO", "ACQUA"};
-static const char *enemyNames[3] = {"Muschio", "Flaria", "Rivolo"};
-static const char *outfitNames[3] = {"Viandante", "Bosco", "Aurora"};
-static const char *statusMessage = "Benvenuto ad Auralia!";
+static const char *names[] = {"Brillu", "Ignix", "Idrolix"};
+static const char *types[] = {"ERBA", "FUOCO", "ACQUA"};
+static const char *outfits[] = {"Viandante", "Bosco", "Aurora"};
+static int starter = 0;
 
-static PrintConsole topConsole;
-static PrintConsole bottomConsole;
-
-static void header(const char *sub) {
+static void title(const char *page) {
     consoleClear();
-    iprintf("================================\n");
-    iprintf("             APHRODITE\n");
-    iprintf("       IL SEGRETO DELLE ORIGINI\n");
-    iprintf("================================\n");
-    iprintf("%s\n\n", sub);
+    iprintf("\x1b[2;3HAPHRODITE");
+    iprintf("\x1b[3;1HIL SEGRETO DELLE ORIGINI");
+    iprintf("\x1b[5;1H--------------------------------");
+    iprintf("\x1b[7;1H%s", page);
 }
 
-static void draw_intro(void) {
-    header("NUOVA AVVENTURA");
-    iprintf("Il Cuore Primordiale si e' spezzato.\n");
-    iprintf("Nove frammenti sono dispersi nel mondo.\n");
-    iprintf("L'organizzazione ECLISSI li cerca...\n\n");
-    iprintf("Scegli il tuo compagno iniziale:\n\n");
-    for (int i = 0; i < 3; i++)
-        iprintf("%s %-9s [%s]\n", selected == i ? ">" : " ", starterNames[i], typeNames[i]);
-    iprintf("\nSU/GIU: scegli   A: conferma\n");
-}
-
-static void draw_city(void) {
-    static const char *baseMap[8] = {
-        "##################", "#....B...........#", "#................#",
-        "#..####....####..#", "#..#..#....#..#..#", "#..####....####..#",
-        "#......F.........#", "##################"
-    };
-    char row[19];
-    int mx = 1 + (px * 16) / 28;
-    int my = 1 + (py * 6) / 18;
-    header("AURALIA - CITTA' CENTRALE");
-    iprintf("Monete:%d  Sfere:%d  Abito:%s\n", coins, spheres, outfitNames[outfit]);
-    iprintf("%s  HP %d/%d\n\n", team[0].name, team[0].hp, team[0].maxhp);
-    for (int y = 0; y < 8; y++) {
-        memcpy(row, baseMap[y], 18);
-        if (y == 1) row[14] = 'S';
-        if (y == 4) row[3] = 'C';
-        if (y == 5) row[12] = 'A';
-        if (y == my && mx > 0 && mx < 17) row[mx] = '@';
-        row[18] = '\0';
-        iprintf("%s\n", row);
+static void draw(void) {
+    if (scene == INTRO) {
+        title("SCEGLI IL COMPAGNO");
+        iprintf("\x1b[10;3H%s %s", choice == 0 ? ">" : " ", names[0]);
+        iprintf("\x1b[12;3H%s %s", choice == 1 ? ">" : " ", names[1]);
+        iprintf("\x1b[14;3H%s %s", choice == 2 ? ">" : " ", names[2]);
+        iprintf("\x1b[18;1HSU/GIU: scegli   A: conferma");
+    } else if (scene == TOWN) {
+        title("AURALIA - CITTA' CENTRALE");
+        iprintf("\x1b[8;1HMonete %d   Sfere %d", coins, balls);
+        iprintf("\x1b[9;1HCompagno: %s  HP %d/60", names[starter], hp);
+        iprintf("\x1b[11;1H##################");
+        iprintf("\x1b[12;1H#....B......S....#");
+        iprintf("\x1b[13;1H#................#");
+        iprintf("\x1b[14;1H#..####....####..#");
+        iprintf("\x1b[15;1H#..#..#....#..#..#");
+        iprintf("\x1b[16;1H#..####....####..#");
+        iprintf("\x1b[17;1H#.......A........#");
+        iprintf("\x1b[18;1H##################");
+        iprintf("\x1b[20;1HPosizione %d,%d  Abito: %s", x, y, outfits[outfit]);
+        iprintf("\x1b[22;1HPAD muovi  A interagisci  X squadra");
+    } else if (scene == SHOP) {
+        title("EMPORIO DELLE SFERE");
+        iprintf("\x1b[10;2H%s 5 sfere - 80 monete", choice == 0 ? ">" : " ");
+        iprintf("\x1b[12;2H%s Cura squadra - 30 monete", choice == 1 ? ">" : " ");
+        iprintf("\x1b[14;2H%s Esci", choice == 2 ? ">" : " ");
+        iprintf("\x1b[18;1HMonete: %d  Sfere: %d", coins, balls);
+        iprintf("\x1b[20;1HA conferma  B indietro");
+    } else if (scene == WARDROBE) {
+        title("ATELIER AURORA");
+        iprintf("\x1b[10;2H%s Viandante - gratis", choice == 0 ? ">" : " ");
+        iprintf("\x1b[12;2H%s Bosco - 40 monete", choice == 1 ? ">" : " ");
+        iprintf("\x1b[14;2H%s Aurora - 60 monete", choice == 2 ? ">" : " ");
+        iprintf("\x1b[18;1HAbito attuale: %s", outfits[outfit]);
+        iprintf("\x1b[20;1HA indossa  B indietro");
+    } else {
+        title("INCONTRO SELVATICO");
+        iprintf("\x1b[9;1HCreatura selvatica  HP: %d/34", enemy_hp);
+        iprintf("\x1b[11;1H%s  HP: %d/60", names[starter], hp);
+        iprintf("\x1b[14;2H%s Attacca", choice == 0 ? ">" : " ");
+        iprintf("\x1b[16;2H%s Usa sfera (%d)", choice == 1 ? ">" : " ", balls);
+        iprintf("\x1b[18;2H%s Fuggi", choice == 2 ? ">" : " ");
+        iprintf("\x1b[21;1HA conferma  B indietro");
     }
-    iprintf("\nB Bosco  S Sfere  A Atelier  C Centro\n");
-    iprintf("Posizione: %d,%d\n", px, py);
-    iprintf("PAD: muovi  A: interagisci  X: squadra\n");
-    iprintf("%s\n", statusMessage);
-}
-
-static void draw_battle(void) {
-    header("INCONTRO SELVATICO");
-    iprintf("AVVERSARIO: %s [%s]\n", enemyNames[enemyIndex], typeNames[(enemyIndex + 1) % 3]);
-    iprintf("HP nemico: %d/34\n\n", enemyHp);
-    iprintf("%s [%s]  HP: %d/%d\n\n", team[0].name, typeNames[team[0].type], team[0].hp, team[0].maxhp);
-    iprintf("%s Attacco speciale\n", selected == 0 ? ">" : " ");
-    iprintf("%s Mossa rapida\n", selected == 1 ? ">" : " ");
-    iprintf("%s Usa sfera (%d)\n", selected == 2 ? ">" : " ", spheres);
-    iprintf("%s Fuggi\n", selected == 3 ? ">" : " ");
-    iprintf("\nSU/GIU: scegli   A: esegui\n%s\n", statusMessage);
-}
-
-static void draw_menu(void) {
-    header("DIARIO / SQUADRA");
-    iprintf("Allenatore di Auralia\nMonete: %d   Sfere: %d\n\nSQUADRA\n", coins, spheres);
-    for (int i = 0; i < teamCount; i++)
-        iprintf("- %-9s %-5s HP %d/%d\n", team[i].name, typeNames[team[i].type], team[i].hp, team[i].maxhp);
-    iprintf("\nAbito: %s\nB o X: torna alla citta'\n", outfitNames[outfit]);
-}
-
-static void draw_shop(void) {
-    header("EMPORIO DELLE SFERE");
-    iprintf("Monete disponibili: %d\n\n", coins);
-    iprintf("%s Pacco da 5 sfere - 80 monete\n", selected == 0 ? ">" : " ");
-    iprintf("%s Cura squadra - 30 monete\n", selected == 1 ? ">" : " ");
-    iprintf("%s Esci dal negozio\n\nSU/GIU: scegli  A: conferma  B: esci\n", selected == 2 ? ">" : " ");
-}
-
-static void draw_outfits(void) {
-    header("ATELIER AURORA");
-    iprintf("Scegli il tuo abito da viaggio:\n\n");
-    iprintf("%s Viandante - gratuito\n", selected == 0 ? ">" : " ");
-    iprintf("%s Bosco - 40 monete\n", selected == 1 ? ">" : " ");
-    iprintf("%s Aurora - 60 monete\n\n", selected == 2 ? ">" : " ");
-    iprintf("Abito attuale: %s\nSU/GIU: scegli  A: indossa  B: esci\n", outfitNames[outfit]);
-}
-
-static void start_battle(void) {
-    mode = MODE_BATTLE;
-    selected = 0;
-    enemyHp = 34;
-    statusMessage = "Una creatura selvatica ti blocca il cammino!";
 }
 
 int main(void) {
-    videoSetMode(MODE_0_2D);
-    videoSetModeSub(MODE_0_2D);
-    vramSetBankA(VRAM_A_MAIN_BG);
-    vramSetBankC(VRAM_C_SUB_BG);
+    // Initialise the main DS display using libnds' standard text-console setup.
+    consoleDemoInit();
+    consoleSelect(NULL);
+    iprintf("\x1b[2J");
+    iprintf("\x1b[8;5HAPHRODITE");
+    iprintf("\x1b[10;2HAvvio in corso...");
 
-    consoleInit(&topConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, true, true);
-    consoleInit(&bottomConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
-
-    consoleSelect(&bottomConsole);
-    consoleClear();
-    iprintf("APHRODITE\n");
-    iprintf("Schermo inferiore attivo.\n");
-    iprintf("Usa i tasti sullo schermo superiore.\n");
-
-    consoleSelect(&topConsole);
-
-    while (1) {
+    while (pmMainLoop()) {
         scanKeys();
-        int k = keysDown();
+        int down = keysDown();
 
-        if (mode == MODE_INTRO) {
-            if (k & KEY_UP) selected = (selected + 2) % 3;
-            if (k & KEY_DOWN) selected = (selected + 1) % 3;
-            if (k & KEY_A) {
-                starter = selected;
-                team[0] = (Creature){starterNames[starter], 60, 60, 14, starter};
-                mode = MODE_CITY;
-                selected = 0;
-                statusMessage = "Esplora la citta' e visita i negozi.";
+        if (scene == INTRO) {
+            if (down & KEY_UP) choice = (choice + 2) % 3;
+            if (down & KEY_DOWN) choice = (choice + 1) % 3;
+            if (down & KEY_A) { starter = choice; scene = TOWN; choice = 0; }
+        } else if (scene == TOWN) {
+            if ((down & KEY_UP) && y > 0) --y;
+            if ((down & KEY_DOWN) && y < 15) ++y;
+            if ((down & KEY_LEFT) && x > 0) --x;
+            if ((down & KEY_RIGHT) && x < 25) ++x;
+            if (down & KEY_X) scene = BATTLE;
+            if (down & KEY_A) {
+                if (x >= 18 && y >= 5) { scene = SHOP; choice = 0; }
+                else if (x >= 8 && x <= 16 && y >= 6) { scene = WARDROBE; choice = outfit; }
+                else if (x <= 5 && y >= 10) hp = 60;
+                else { scene = BATTLE; enemy_hp = 34; choice = 0; }
             }
-            draw_intro();
-        } else if (mode == MODE_CITY) {
-            if ((k & KEY_UP) && py > 0) py--;
-            if ((k & KEY_DOWN) && py < 18) py++;
-            if ((k & KEY_LEFT) && px > 0) px--;
-            if ((k & KEY_RIGHT) && px < 28) px++;
-            if (k & KEY_X) mode = MODE_MENU;
-            if (k & KEY_A) {
-                if (py <= 3) { enemyIndex = (enemyIndex + 1) % 3; start_battle(); }
-                else if (px >= 20 && py >= 7 && py <= 11) { mode = MODE_SHOP; selected = 0; }
-                else if (px <= 5 && py >= 12) { team[0].hp = team[0].maxhp; statusMessage = "La tua squadra e' stata curata!"; }
-                else if (px >= 10 && px <= 18 && py >= 5 && py <= 7) { mode = MODE_OUTFITS; selected = 0; }
-                else statusMessage = "Avvicinati a un edificio per interagire.";
+        } else if (scene == SHOP) {
+            if (down & KEY_UP) choice = (choice + 2) % 3;
+            if (down & KEY_DOWN) choice = (choice + 1) % 3;
+            if (down & KEY_B) scene = TOWN;
+            if (down & KEY_A) {
+                if (choice == 0 && coins >= 80) { coins -= 80; balls += 5; }
+                else if (choice == 1 && coins >= 30) { coins -= 30; hp = 60; }
+                else if (choice == 2) scene = TOWN;
             }
-            draw_city();
-        } else if (mode == MODE_BATTLE) {
-            if (k & KEY_UP) selected = (selected + 3) % 4;
-            if (k & KEY_DOWN) selected = (selected + 1) % 4;
-            if (k & KEY_A) {
-                if (selected == 3) { mode = MODE_CITY; statusMessage = "Sei tornato ad Auralia."; }
-                else if (selected == 2) {
-                    if (spheres <= 0) statusMessage = "Non hai sfere! Visita l'emporio.";
-                    else {
-                        spheres--;
-                        if (enemyHp <= 25 && teamCount < 3) {
-                            team[teamCount++] = (Creature){enemyNames[enemyIndex], 40, 40, 9, (enemyIndex + 1) % 3};
-                            coins += 10; mode = MODE_CITY;
-                            statusMessage = "Cattura riuscita! Nuova creatura in squadra.";
-                        } else { team[0].hp -= 7; statusMessage = "La creatura si libera! Riprova dopo averla indebolita."; }
-                    }
-                } else {
-                    enemyHp -= team[0].power + (selected == 0 ? 5 : 2);
-                    if (enemyHp <= 0) { coins += 25; mode = MODE_CITY; statusMessage = "Vittoria! Hai guadagnato 25 monete."; }
-                    else { team[0].hp -= 6; statusMessage = "La creatura selvatica contrattacca!"; }
+        } else if (scene == WARDROBE) {
+            if (down & KEY_UP) choice = (choice + 2) % 3;
+            if (down & KEY_DOWN) choice = (choice + 1) % 3;
+            if (down & KEY_B) scene = TOWN;
+            if (down & KEY_A) {
+                int cost[] = {0, 40, 60};
+                if (choice == outfit || coins >= cost[choice]) {
+                    if (choice != outfit) coins -= cost[choice];
+                    outfit = choice;
                 }
-                if (team[0].hp <= 0) { team[0].hp = team[0].maxhp; mode = MODE_CITY; statusMessage = "La squadra e' stata riportata al Centro Creature."; }
             }
-            draw_battle();
-        } else if (mode == MODE_MENU) {
-            if (k & (KEY_X | KEY_B)) mode = MODE_CITY;
-            draw_menu();
-        } else if (mode == MODE_SHOP) {
-            if (k & KEY_UP) selected = (selected + 2) % 3;
-            if (k & KEY_DOWN) selected = (selected + 1) % 3;
-            if (k & KEY_B) mode = MODE_CITY;
-            if (k & KEY_A) {
-                if (selected == 0) {
-                    if (coins >= 80) { coins -= 80; spheres += 5; statusMessage = "Hai acquistato 5 sfere."; }
-                    else statusMessage = "Monete insufficienti.";
-                } else if (selected == 1) {
-                    if (coins >= 30) { coins -= 30; team[0].hp = team[0].maxhp; statusMessage = "Squadra curata!"; }
-                    else statusMessage = "Monete insufficienti.";
-                } else mode = MODE_CITY;
+        } else if (scene == BATTLE) {
+            if (down & KEY_UP) choice = (choice + 2) % 3;
+            if (down & KEY_DOWN) choice = (choice + 1) % 3;
+            if (down & KEY_B) scene = TOWN;
+            if (down & KEY_A) {
+                if (choice == 0) {
+                    enemy_hp -= 16;
+                    if (enemy_hp <= 0) { coins += 25; scene = TOWN; }
+                    else hp -= 6;
+                } else if (choice == 1) {
+                    if (balls > 0) { --balls; if (enemy_hp <= 18) { coins += 10; scene = TOWN; } else hp -= 5; }
+                } else scene = TOWN;
+                if (hp <= 0) { hp = 60; scene = TOWN; }
             }
-            draw_shop();
-        } else if (mode == MODE_OUTFITS) {
-            if (k & KEY_UP) selected = (selected + 2) % 3;
-            if (k & KEY_DOWN) selected = (selected + 1) % 3;
-            if (k & KEY_B) mode = MODE_CITY;
-            if (k & KEY_A) {
-                int price[3] = {0, 40, 60};
-                if (selected == outfit || coins >= price[selected]) {
-                    coins -= (selected == outfit) ? 0 : price[selected];
-                    outfit = selected;
-                    statusMessage = "Nuovo abito indossato!";
-                } else statusMessage = "Monete insufficienti.";
-            }
-            draw_outfits();
         }
+
+        draw();
         swiWaitForVBlank();
     }
     return 0;
