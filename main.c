@@ -3,17 +3,13 @@
 
 int main(void) {
     /*
-     * APHRODITE boot diagnostic:
-     * bypass libnds text consoles and draw directly to the main LCD.
-     * A visible colour pattern proves ARM9 reached main().
-     *
-     * Current libnds/Calico startup does not declare irqInit(); this
-     * diagnostic does not need to install or enable an IRQ handler.
+     * APHRODITE framebuffer diagnostic.
+     * VRAM bank A is mapped in LCDC mode, whose CPU address is 0x06800000.
      */
     videoSetMode(MODE_FB0);
     vramSetBankA(VRAM_A_LCD);
 
-    volatile uint16_t *framebuffer = (volatile uint16_t *)0x06000000;
+    volatile uint16_t *framebuffer = (volatile uint16_t *)0x06800000;
     for (int y = 0; y < 192; y++) {
         for (int x = 0; x < 256; x++) {
             uint16_t color;
@@ -33,6 +29,4 @@ int main(void) {
     while (1) {
         swiWaitForVBlank();
     }
-
-    return 0;
 }
