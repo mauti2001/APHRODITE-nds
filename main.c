@@ -1,31 +1,37 @@
 #include <nds.h>
-#include <stdio.h>
-
-static volatile unsigned int frames = 0;
-
-static void onVBlank(void) {
-    frames++;
-}
+#include <stdint.h>
 
 int main(void) {
-    irqSet(IRQ_VBLANK, onVBlank);
-    consoleDemoInit();
+    /*
+     * APHRODITE boot diagnostic:
+     * bypass libnds text consoles and draw directly to the main LCD.
+     * A visible colour pattern proves ARM9 reached main().
+     */
+    irqInit();
+    irqEnable(IRQ_VBLANK);
 
-    iprintf("APHRODITE - TEST AVVIO\n");
-    iprintf("Esempio basato su hello_world\n");
-    iprintf("devkitPro / libnds / Calico\n");
-    iprintf("\nSe compare questo testo, ARM9\n");
-    iprintf("e la console video sono attivi.\n");
-    iprintf("\nPremi START per uscire.\n");
+    videoSetMode(MODE_FB0);
+    vramSetBankA(VRAM_A_LCD);
 
-    while (pmMainLoop()) {
-        swiWaitForVBlank();
-        scanKeys();
-        if (keysDown() & KEY_START) {
-            iprintf("\nSTART rilevato.\n");
-            break;
+    volatile uint16_t *framebuffer = (volatile uint16_t *)0x06000000;
+    for (int y = 0; y < 192; y++) {
+        for (int x = 0; x < 256; x++) {
+            uint16_t color;
+            if (x < 64) {
+                color = RGB15(31, 0, 0);
+            } else if (x < 128) {
+                color = RGB15(0, 31, 0);
+            } else if (x < 192) {
+                color = RGB15(0, 0, 31);
+            } else {
+                color = RGB15(31, 31, 31);
+            }
+            framebuffer[y * 256 + x] = color;
         }
-        iprintf("\x1b[18;0HFrame: %u   ", frames);
+    }
+
+    while (1) {
+        swiWaitForVBlank();
     }
 
     return 0;
