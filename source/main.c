@@ -27,7 +27,7 @@ static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caug
 
 int main(void){
  videoSetMode(MODE_5_2D|DISPLAY_BG3_ACTIVE); videoSetModeSub(MODE_0_2D); vramSetBankA(VRAM_A_MAIN_BG);
- int bg=bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0); fb=(u16*)bgGetGfxPtr(bg); consoleInit(NULL,0,BgType_Text4bpp,BgSize_T_256x256,31,0,false,true);
+ int bg=bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0); bgSetPriority(bg,0); fb=(u16*)BG_BMP_RAM(0); consoleInit(NULL,0,BgType_Text4bpp,BgSize_T_256x256,31,0,false,true);
  while(1){
   scanKeys();u16 k=keysDown();
   if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
