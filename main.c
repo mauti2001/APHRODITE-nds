@@ -72,7 +72,6 @@ static void draw(void) {
 int main(void) {
     // Initialise the main DS display using libnds' standard text-console setup.
     consoleDemoInit();
-    consoleSelect(NULL);
     iprintf("\x1b[2J");
     iprintf("\x1b[8;5HAPHRODITE");
     iprintf("\x1b[10;2HAvvio in corso...");
