@@ -2,8 +2,19 @@
 from PIL import Image
 from collections import deque
 im=Image.open("aphrodite_sprites_preview.png").convert("RGBA")
-# Crop original artwork regions from the supplied sprite sheet.
-specs=[("player_front",(0,0,70,88),32,40),("creature_green",(312,0,438,116),48,48),("creature_fire",(448,0,570,116),48,48),("creature_water",(578,0,768,116),48,48)]
+# Source rectangles are taken from the supplied 768x512 sprite sheet.
+specs=[
+ ("player_front",(0,0,70,88),32,40),
+ ("creature_green",(312,0,438,116),48,48),
+ ("creature_fire",(448,0,570,116),48,48),
+ ("creature_water",(578,0,768,116),48,48),
+ ("grass_tile",(300,295,360,355),32,32),
+ ("path_tile",(8,360,108,408),32,32),
+ ("tree_sprite",(576,236,640,334),48,64),
+ ("house_red",(4,408,140,512),64,64),
+ ("house_blue",(144,408,288,512),64,64),
+ ("house_yellow",(298,408,432,512),64,64),
+]
 def remove_outer_bg(img):
     px=img.load(); w,h=img.size; seen=set(); q=deque()
     for x in range(w):
@@ -28,4 +39,4 @@ for name,box,w,h in specs:
         vals.append("0x%04x"%(v|0x8000 if a>=96 else v))
     out.append("static const u16 %s[%d] = {%s};"%(name,w*h,",".join(vals)))
 open("source/sprites.h","w").write("\n".join(out)+"\n")
-print("Generated DS sprite arrays:",", ".join(x[0] for x in specs))
+print("Generated character, creature, terrain, tree and building sprites")
