@@ -83,7 +83,7 @@ int main(void) {
     videoSetModeSub(MODE_0_2D);
     consoleDemoInit();
     draw();
-    while (pmMainLoop()) {
+    while (1) {
         scanKeys();
         u16 k=keysDown();
         if (scene==INTRO || scene==SHOP || scene==WARDROBE || scene==BATTLE) {
