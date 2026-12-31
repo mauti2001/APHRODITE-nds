@@ -1,6 +1,7 @@
 #include <nds.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "sprites.h"
 
 #define W 256
 #define H 192
@@ -16,15 +17,20 @@ static const char *wild[]={"MUSCHIO","FOLGORE","RIVULO"};
 static const char *storyTitle[]={"PROLOGO - IL SEGNALE","IL PROFESSORE","LE TRE CREATURE","UNA MAPPA SPEZZATA","LA PROMESSA"};
 static const char *storyText[]={"Da secoli, le creature vivono\nnascoste tra le regioni.","Stanotte un'antica luce ha\nattraversato il cielo di Auralia.\nIl professor Elio ti sta cercando.","Tre compagni custodiscono\nenergie diverse. La loro origine\ne' legata a un segreto perduto.","Undici citta' sono segnate sulla\nmappa. In ognuna si nasconde\nuna traccia delle Origini.","Scegli il tuo compagno. Il viaggio\ncomincia oggi: scopri chi ha\nrisvegliato il segnale."};
 
+
+static void blitSprite(int x,int y,int w,int h,const u16 *pixels){
+ for(int j=0;j<h;j++) for(int i=0;i<w;i++) { u16 p=pixels[j*w+i]; if((p&0x8000) && x+i>=0 && x+i<W && y+j>=0 && y+j<H) fb[(y+j)*256+x+i]=p&0x7fff; }
+}
+
 static void rect(int x,int y,int w,int h,u16 c){ for(int j=0;j<h;j++) for(int i=0;i<w;i++) if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H) fb[(y+j)*256+x+i]=c; }
 static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;for(;;){if(x0>=0&&x0<W&&y0>=0&&y0<H)fb[y0*256+x0]=c;if(x0==x1&&y0==y1)break;int e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}}
 static void tree(int x,int y){rect(x+5,y+18,6,12,C(10,12,7));rect(x,y+5,16,16,C(3,17,5));rect(x+3,y,11,15,C(5,22,7));rect(x+5,y+3,4,4,C(10,27,9));}
 static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rect(x+3,y+20,46,28,wall);rect(x-2,y+9,56,14,roof);rect(x+21,y+32,11,19,C(8,10,14));rect(x+7,y+27,10,9,C(17,24,28));rect(x+36,y+27,10,9,C(17,24,28));line(x+1,y+21,x+1,y+48,C(25,25,20));}
-static void player(void){u16 skin=C(28,19,13), shirt=C(3,12,25), dark=C(3,4,7);rect(px-7,py-13,14,17,shirt);rect(px-6,py-22,12,10,skin);rect(px-7,py-24,14,5,dark);rect(px-5,py-12,4,4,C(31,31,31));rect(px+2,py-12,4,4,C(31,31,31));rect(px-6,py+4,5,8,dark);rect(px+2,py+4,5,8,dark);rect(px-10,py-8,3,10,skin);rect(px+7,py-8,3,10,skin);if(outfit==1)rect(px-7,py-13,14,17,C(4,20,10));if(outfit==2)rect(px-7,py-13,14,17,C(20,8,22));}
+static void player(void){ blitSprite(px-16,py-39,32,40,player_front); if(outfit==1) rect(px-9,py-15,18,8,C(4,20,10)); if(outfit==2) rect(px-9,py-15,18,8,C(20,8,22)); }
 static void ground(void){rect(0,0,W,H,C(10,19,10));for(int y=0;y<H;y+=16)for(int x=0;x<W;x+=16){rect(x,y,15,15,((x/16+y/16)%2)?C(10,20,10):C(9,18,9));if((x*3+y*5)%7==0)rect(x+4,y+5,2,2,C(13,24,12));}rect(0,94,256,58,C(22,18,12));rect(0,99,256,48,C(23,19,13));for(int x=0;x<256;x+=24)rect(x,120,12,2,C(27,24,17));rect(0,0,256,5,C(4,12,5));}
 static void drawTown(void){ground();tree(8,22);tree(218,18);tree(230,68);tree(15,154);house(24,22,C(23,7,6),C(24,18,12));house(180,22,C(4,12,24),C(23,18,12));house(28,108,C(20,8,20),C(23,18,12));house(180,108,C(20,13,4),C(23,18,12));rect(42,70,172,3,C(29,25,17));rect(42,70,3,45,C(29,25,17));rect(211,70,3,45,C(29,25,17));rect(103,14,50,5,C(30,26,17));player();rect(5,5,246,15,C(2,5,8));}
 static void drawBattle(void){rect(0,0,256,192,C(13,20,28));rect(0,102,256,90,C(5,17,8));rect(0,92,256,12,C(9,25,12));rect(20,35,75,5,C(2,3,4));rect(20,40,75,22,C(22,24,18));rect(25,45,65,5,C(9,20,10));rect(161,110,75,5,C(2,3,4));rect(161,115,75,22,C(22,24,18));rect(166,120,65,5,C(9,20,10));}
-static void drawCreature(int x,int y,int kind){u16 a=kind==0?C(8,23,12):kind==1?C(27,10,4):C(5,17,26);rect(x-17,y-13,34,25,a);rect(x-12,y-19,24,8,a);rect(x-20,y-5,8,9,a);rect(x+12,y-5,8,9,a);rect(x-11,y+10,7,8,C(4,5,7));rect(x+5,y+10,7,8,C(4,5,7));rect(x-9,y-9,4,4,C(31,31,31));rect(x+5,y-9,4,4,C(31,31,31));}
+static void drawCreature(int x,int y,int kind){const u16 *s=kind==0?creature_green:(kind==1?creature_fire:creature_water);blitSprite(x-24,y-24,48,48,s);}
 static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caught)%3);drawCreature(65,145,starter);}else drawTown();}
 
 int main(void){
