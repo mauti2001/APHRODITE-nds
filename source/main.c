@@ -1,133 +1,53 @@
 #include <nds.h>
 #include <stdio.h>
-#include <stdbool.h>
+#include <stdlib.h>
 
-typedef enum { INTRO, TOWN, SHOP, WARDROBE, BATTLE, TEAM } Scene;
-static Scene scene = INTRO;
-static int cursor = 0, coins = 120, balls = 5, outfit = 0;
-static int starter = 0, hp = 60, enemy_hp = 34, x = 10, y = 5;
-static int wins = 0, caught = 0;
-static const char *creatures[] = {"BRILLU", "IGNIX", "IDROLIX"};
-static const char *clothes[] = {"VIANDANTE", "BOSCO", "AURORA"};
-static const char *wild[] = {"MUSCHIO", "FOLGORE", "RIVULO"};
+#define W 256
+#define H 192
+#define RGB(r,g,b) ((r) | ((g)<<5) | ((b)<<10))
+#define C(r,g,b) RGB(r,g,b)
 
-static void header(const char *s) {
-    consoleClear();
-    printf("\x1b[1;5HAPHRODITE");
-    printf("\x1b[2;2HIL SEGRETO DELLE ORIGINI");
-    printf("\x1b[4;1H--------------------------------");
-    printf("\x1b[6;2H%s", s);
-}
+static u16 *fb;
+static int px=120, py=142, city=0, coins=120, balls=5, outfit=0, starter=0;
+static int mode=0, cursor=0, hp=60, enemy=34, wins=0, caught=0;
+static const char *cities[]={"AURALIA","ROMA","PARIGI","TOKYO","IL CAIRO","LONDRA","WASHINGTON","BRASILIA","BANGKOK","ATENE","NEW YORK - LEGA"};
+static const char *creatures[]={"BRILLU","IGNIX","IDROLIX"};
+static const char *wild[]={"MUSCHIO","FOLGORE","RIVULO"};
 
-static void draw(void) {
-    int row;
-    if (scene == INTRO) {
-        header("IL TUO VIAGGIO INIZIA");
-        printf("\x1b[8;2HScegli il compagno:");
-        for (int i=0;i<3;i++) printf("\x1b[%d;4H%s %s", 11+i*2, cursor==i?">":" ", creatures[i]);
-        printf("\x1b[19;1HSU/GIU scegli   A conferma");
-    } else if (scene == TOWN) {
-        header("AURALIA - CITTA' CENTRALE");
-        printf("\x1b[7;1HMonete:%d  Sfere:%d",coins,balls);
-        printf("\x1b[8;1H%s HP:%d/60  Abito:%s",creatures[starter],hp,clothes[outfit]);
-        printf("\x1b[10;3H########################");
-        for (row=0; row<5; row++) {
-            printf("\x1b[%d;3H#",11+row);
-            for (int col=0; col<22; col++) {
-                int px=col, py=row;
-                char c='.';
-                if (py==0 && px>=8 && px<=17) c='E';
-                if (py==2 && px>=2 && px<=11) c='A';
-                if (px==x && py==y) c='@';
-                printf("%c",c);
-            }
-            printf("#");
-        }
-        printf("\x1b[16;3H########################");
-        printf("\x1b[18;1HE Emporio  A Atelier  X Esplora");
-        printf("\x1b[20;1HVittorie:%d  Creature catturate:%d",wins,caught);
-        printf("\x1b[22;1HPAD muovi  A interagisci  X sfida");
-    } else if (scene == SHOP) {
-        header("EMPORIO DELLE SFERE");
-        printf("\x1b[9;2H%s 5 sfere - 80 monete",cursor==0?">":" ");
-        printf("\x1b[11;2H%s Cura compagno - 30 monete",cursor==1?">":" ");
-        printf("\x1b[13;2H%s Esci",cursor==2?">":" ");
-        printf("\x1b[17;1HMonete:%d  Sfere:%d",coins,balls);
-        printf("\x1b[21;1HA scegli  B indietro");
-    } else if (scene == WARDROBE) {
-        header("ATELIER AURORA");
-        printf("\x1b[8;2HScegli un abito:");
-        for(int i=0;i<3;i++) printf("\x1b[%d;2H%s %s",11+i*2,cursor==i?">":" ",clothes[i]);
-        printf("\x1b[18;1HAbito attuale: %s",clothes[outfit]);
-        printf("\x1b[21;1HA indossa  B indietro");
-    } else if (scene == BATTLE) {
-        header("INCONTRO SELVATICO");
-        printf("\x1b[8;2HUna creatura appare!");
-        printf("\x1b[10;2H%s HP:%d/34",wild[(wins+caught)%3],enemy_hp);
-        printf("\x1b[12;2H%s HP:%d/60",creatures[starter],hp);
-        printf("\x1b[15;2H%s Attacca",cursor==0?">":" ");
-        printf("\x1b[17;2H%s Usa sfera (%d)",cursor==1?">":" ",balls);
-        printf("\x1b[19;2H%s Fuggi",cursor==2?">":" ");
-        printf("\x1b[22;1HA scegli  B fuggi");
-    } else {
-        header("LA TUA SQUADRA");
-        printf("\x1b[10;2H1. %s  HP:%d/60",creatures[starter],hp);
-        printf("\x1b[13;2HCreature catturate: %d",caught);
-        printf("\x1b[17;2HVittorie: %d",wins);
-        printf("\x1b[21;1HB torna ad Auralia");
-    }
-}
+static void rect(int x,int y,int w,int h,u16 c){ for(int j=0;j<h;j++) for(int i=0;i<w;i++) if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H) fb[(y+j)*256+x+i]=c; }
+static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;for(;;){if(x0>=0&&x0<W&&y0>=0&&y0<H)fb[y0*256+x0]=c;if(x0==x1&&y0==y1)break;int e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}}
+static void tree(int x,int y){rect(x+5,y+18,6,12,C(10,12,7));rect(x,y+5,16,16,C(3,17,5));rect(x+3,y,11,15,C(5,22,7));rect(x+5,y+3,4,4,C(10,27,9));}
+static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rect(x+3,y+20,46,28,wall);rect(x-2,y+9,56,14,roof);rect(x+21,y+32,11,19,C(8,10,14));rect(x+7,y+27,10,9,C(17,24,28));rect(x+36,y+27,10,9,C(17,24,28));line(x+1,y+21,x+1,y+48,C(25,25,20));}
+static void player(void){u16 skin=C(28,19,13), shirt=C(3,12,25), dark=C(3,4,7);rect(px-7,py-13,14,17,shirt);rect(px-6,py-22,12,10,skin);rect(px-7,py-24,14,5,dark);rect(px-5,py-12,4,4,C(31,31,31));rect(px+2,py-12,4,4,C(31,31,31));rect(px-6,py+4,5,8,dark);rect(px+2,py+4,5,8,dark);rect(px-10,py-8,3,10,skin);rect(px+7,py-8,3,10,skin);if(outfit==1)rect(px-7,py-13,14,17,C(4,20,10));if(outfit==2)rect(px-7,py-13,14,17,C(20,8,22));}
+static void ground(void){rect(0,0,W,H,C(10,19,10));for(int y=0;y<H;y+=16)for(int x=0;x<W;x+=16){rect(x,y,15,15,((x/16+y/16)%2)?C(10,20,10):C(9,18,9));if((x*3+y*5)%7==0)rect(x+4,y+5,2,2,C(13,24,12));}rect(0,94,256,58,C(22,18,12));rect(0,99,256,48,C(23,19,13));for(int x=0;x<256;x+=24)rect(x,120,12,2,C(27,24,17));rect(0,0,256,5,C(4,12,5));}
+static void drawTown(void){ground();tree(8,22);tree(218,18);tree(230,68);tree(15,154);house(24,22,C(23,7,6),C(24,18,12));house(180,22,C(4,12,24),C(23,18,12));house(28,108,C(20,8,20),C(23,18,12));house(180,108,C(20,13,4),C(23,18,12));rect(42,70,172,3,C(29,25,17));rect(42,70,3,45,C(29,25,17));rect(211,70,3,45,C(29,25,17));rect(103,14,50,5,C(30,26,17));player();rect(5,5,246,15,C(2,5,8));}
+static void drawBattle(void){rect(0,0,256,192,C(13,20,28));rect(0,102,256,90,C(5,17,8));rect(0,92,256,12,C(9,25,12));rect(20,35,75,5,C(2,3,4));rect(20,40,75,22,C(22,24,18));rect(25,45,65,5,C(9,20,10));rect(161,110,75,5,C(2,3,4));rect(161,115,75,22,C(22,24,18));rect(166,120,65,5,C(9,20,10));}
+static void drawCreature(int x,int y,int kind){u16 a=kind==0?C(8,23,12):kind==1?C(27,10,4):C(5,17,26);rect(x-17,y-13,34,25,a);rect(x-12,y-19,24,8,a);rect(x-20,y-5,8,9,a);rect(x+12,y-5,8,9,a);rect(x-11,y+10,7,8,C(4,5,7));rect(x+5,y+10,7,8,C(4,5,7));rect(x-9,y-9,4,4,C(31,31,31));rect(x+5,y-9,4,4,C(31,31,31));}
+static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caught)%3);drawCreature(65,145,starter);}else drawTown();}
 
-int main(void) {
-    videoSetMode(MODE_0_2D);
-    videoSetModeSub(MODE_0_2D);
-    consoleDemoInit();
-    draw();
-    while (1) {
-        scanKeys();
-        u16 k=keysDown();
-        if (scene==INTRO || scene==SHOP || scene==WARDROBE || scene==BATTLE) {
-            if(k&KEY_UP) cursor=(cursor+2)%3;
-            if(k&KEY_DOWN) cursor=(cursor+1)%3;
-            if(k&KEY_B) { scene=TOWN; cursor=0; }
-            if(k&KEY_A) {
-                if(scene==INTRO){starter=cursor;scene=TOWN;cursor=0;}
-                else if(scene==SHOP){
-                    if(cursor==0 && coins>=80){coins-=80;balls+=5;}
-                    else if(cursor==1 && coins>=30){coins-=30;hp=60;}
-                    else if(cursor==2){scene=TOWN;cursor=0;}
-                } else if(scene==WARDROBE){
-                    int cost[3]={0,40,60};
-                    if(cursor==outfit || coins>=cost[cursor]){if(cursor!=outfit)coins-=cost[cursor];outfit=cursor;}
-                } else {
-                    if(cursor==0){
-                        enemy_hp-=16;
-                        if(enemy_hp<=0){wins++;coins+=25;scene=TOWN;cursor=0;}
-                        else hp-=6;
-                    } else if(cursor==1 && balls>0){
-                        balls--;
-                        if(enemy_hp<=22){caught++;coins+=10;scene=TOWN;cursor=0;}
-                        else hp-=5;
-                    } else if(cursor==2){scene=TOWN;cursor=0;}
-                    if(hp<=0){hp=60;scene=TOWN;cursor=0;}
-                }
-            }
-        } else if(scene==TEAM) {
-            if(k&(KEY_B|KEY_A|KEY_X)){scene=TOWN;}
-        } else {
-            if(k&KEY_UP && y>0)y--;
-            if(k&KEY_DOWN && y<4)y++;
-            if(k&KEY_LEFT && x>0)x--;
-            if(k&KEY_RIGHT && x<21)x++;
-            if(k&KEY_X){scene=TEAM;}
-            if(k&KEY_A){
-                if(y<=1 && x>=7 && x<=16){scene=SHOP;cursor=0;}
-                else if(y>=2 && x<=11){scene=WARDROBE;cursor=outfit;}
-                else {scene=BATTLE;cursor=0;enemy_hp=34;hp=hp>0?hp:60;}
-            }
-        }
-        draw();
-        swiWaitForVBlank();
-    }
-    return 0;
+int main(void){
+ videoSetMode(MODE_5_2D|DISPLAY_BG3_ACTIVE); videoSetModeSub(MODE_0_2D); vramSetBankA(VRAM_A_MAIN_BG);
+ int bg=bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0); fb=(u16*)bgGetGfxPtr(bg); consoleDemoInit();
+ while(1){
+  scanKeys();u16 k=keysDown();
+  if(mode==0){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){starter=cursor;mode=1;}}
+  else if(mode==1){
+   if(k&KEY_UP)py-=4;if(k&KEY_DOWN)py+=4;if(k&KEY_LEFT)px-=4;if(k&KEY_RIGHT)px+=4;
+   if(px<8)px=8;if(px>248)px=248;if(py<25)py=25;if(py>183)py=183;
+   if(k&KEY_X){mode=2;cursor=0;}
+   if(k&KEY_A){if(py<83&&px<95){mode=4;cursor=0;}else if(py>95&&px<100){mode=5;cursor=outfit;}else if(py>80){mode=3;enemy=34;}}
+  }else if(mode==2){if(k&KEY_UP)cursor=(cursor+10)%11;if(k&KEY_DOWN)cursor=(cursor+1)%11;if(k&KEY_A){city=cursor;mode=1;px=120;py=142;}if(k&KEY_B)mode=1;}
+  else if(mode==4){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){if(cursor==0&&coins>=80){coins-=80;balls+=5;}else if(cursor==1&&coins>=30){coins-=30;hp=60;}else mode=1;}if(k&KEY_B)mode=1;}
+  else if(mode==5){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){int cost[3]={0,40,60};if(cursor==outfit||coins>=cost[cursor]){if(cursor!=outfit)coins-=cost[cursor];outfit=cursor;}}if(k&KEY_B)mode=1;}
+  else if(mode==3){if(k&KEY_UP)cursor=(cursor+2)%3;if(k&KEY_DOWN)cursor=(cursor+1)%3;if(k&KEY_A){if(cursor==0){enemy-=16;hp-=6;if(enemy<=0){wins++;coins+=25;mode=1;}}else if(cursor==1&&balls>0){balls--;if(enemy<=22){caught++;mode=1;}else hp-=5;}else mode=1;if(hp<=0){hp=60;mode=1;}}if(k&KEY_B)mode=1;}
+  render();consoleClear();
+  if(mode==0){printf("\x1b[2;5HAPHRODITE");printf("\x1b[5;3HIL SEGRETO DELLE ORIGINI");printf("\x1b[10;3HScegli il compagno:");for(int i=0;i<3;i++)printf("\x1b[%d;4H%s %s",13+i*2,cursor==i?">":" ",creatures[i]);printf("\x1b[21;2HA conferma");}
+  else if(mode==1){printf("\x1b[1;2H%s  MONETE:%d  SFERE:%d",cities[city],coins,balls);printf("\x1b[4;2H%s  HP:%d/60  ABITO:%d",creatures[starter],hp,outfit+1);printf("\x1b[7;2HA interagisci con gli edifici");printf("\x1b[10;2HX: viaggio tra le citta'");printf("\x1b[13;2HSTART: squadra   Y: diario");printf("\x1b[18;2HVittorie:%d  Catture:%d",wins,caught);}
+  else if(mode==2){printf("\x1b[2;4HVIAGGIO - SCEGLI CITTA'");for(int i=0;i<11;i++)printf("\x1b[%d;2H%s %s",5+i*1.5,cursor==i?">":" ",cities[i]);printf("\x1b[22;2HA viaggia  B indietro");}
+  else if(mode==4){printf("\x1b[3;4HEMPORIO DELLE SFERE");printf("\x1b[8;2H%s 5 sfere - 80 monete",cursor==0?">":" ");printf("\x1b[11;2H%s Cura - 30 monete",cursor==1?">":" ");printf("\x1b[14;2H%s Esci",cursor==2?">":" ");printf("\x1b[19;2HMonete:%d  Sfere:%d",coins,balls);}
+  else if(mode==5){printf("\x1b[3;4HATELIER AURORA");for(int i=0;i<3;i++)printf("\x1b[%d;2H%s Abito %d",8+i*3,cursor==i?">":" ",i+1);printf("\x1b[19;2HMonete:%d",coins);}
+  else {printf("\x1b[2;4HINCONTRO SELVATICO");printf("\x1b[5;2H%s  HP:%d",wild[(wins+caught)%3],enemy);printf("\x1b[10;2H%s  HP:%d",creatures[starter],hp);printf("\x1b[16;2H%s Attacca",cursor==0?">":" ");printf("\x1b[18;2H%s Usa sfera (%d)",cursor==1?">":" ",balls);printf("\x1b[20;2H%s Fuggi",cursor==2?">":" ");}
+  swiWaitForVBlank();
+ }
+ return 0;
 }
