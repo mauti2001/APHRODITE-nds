@@ -31,7 +31,6 @@ LD := $(PREFIX)gcc
 OBJDUMP := $(PREFIX)objdump
 MKDIR := mkdir
 RM := rm -rf
-V ?= @
 DEFINES := -D__NDS__ -D__BLOCKSDS__ -DARM9
 ARCH := -mthumb -mcpu=arm946e-s+nofp
 SPECS := $(BLOCKSDS)/sys/crts/ds_arm9.specs
@@ -46,13 +45,13 @@ DEPS := $(OBJS_SOURCES:.o=.d)
 .PHONY: all clean
 all: $(ROM)
 $(ROM): $(ELF)
-	$(V)$(BLOCKSDS)/tools/ndstool/ndstool -c $@ -7 $(ARM7ELF) -9 $(ELF) "$(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)"
+	$(BLOCKSDS)/tools/ndstool/ndstool -c $@ -7 $(ARM7ELF) -9 $(ELF) "$(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)"
 $(ELF): $(OBJS_SOURCES)
 	@mkdir -p $(@D)
-	$(V)$(LD) -o $@ $(OBJS_SOURCES) $(LDFLAGS)
+	$(LD) -o $@ $(OBJS_SOURCES) $(LDFLAGS)
 $(BUILDDIR)/%.c.o: %.c
 	@mkdir -p $(@D)
-	$(V)$(CC) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(CC) $(CFLAGS) -MMD -MP -c -o $@ $<
 clean:
-	$(V)$(RM) $(ROM) $(DUMP) build
+	$(RM) $(ROM) $(DUMP) build
 -include $(DEPS)
