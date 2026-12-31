@@ -33,8 +33,8 @@ static void ground(void){uint16_t biome=grass;if(currentRegion==3)biome=RGB(24,1
 static void drawSprite(int x,int y,const uint16_t *data,int w,int h){for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++){uint16_t c=data[yy*w+xx];if(c!=SPRITE_TRANSPARENT)p(x+xx,y+yy,c);}}
 static uint8_t spritePixel(const uint8_t *data,int i){uint8_t v=data[i>>1];return (i&1)?(v&15):(v>>4);}
 static void drawIndexed(int x,int y,const uint8_t *data,const uint16_t *palette,int w,int h){for(int i=0;i<w*h;i++){uint8_t v=spritePixel(data,i);if(v)p(x+i%w,y+i/w,palette[v-1]);}}
-static void hero(int x,int y){drawIndexed(x-6,y-12,player_sprite4,player_palette,24,32);}
-static void brillu(int x,int y){drawIndexed(x-10,y-12,brillu_sprite4,brillu_palette,32,32);}
+static void hero(int x,int y){drawIndexed(x-6,y-12,player_pixels,player_palette,24,32);}
+static void brillu(int x,int y){drawIndexed(x-10,y-12,brillu_pixels,brillu_palette,24,24);}
 static void overworld(void){ground();r(75,91,3,10,trunk);r(69,88,16,7,gold);b(69,88,16,7,trunk);brillu(fx,fy);hero(px,py);r(3,3,105,14,black);b(3,3,105,14,gold);txt(8,8,"AURALIA",white);r(148,3,89,14,black);b(148,3,89,14,gold);txt(153,8,"BRILLU WITH YOU",white);r(3,145,234,12,black);b(3,145,234,12,gold);txt(8,149,questDone?"QUEST COMPLETE":"A FIND THE LOST SEED",white);if(messageTimer>0){r(8,112,224,27,black);b(8,112,224,27,white);txt(14,118,"TALK TO THE ELDER",gold);txt(14,127,"PRESS A NEAR HOUSE",white);}}
 static void worldMap(void){
  clear(RGB(5,12,22));
