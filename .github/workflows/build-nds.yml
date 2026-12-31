@@ -48,3 +48,5 @@ jobs:
           name: APHRODITE-NDS
           path: APHRODITE.nds
           if-no-files-found: error
+
+# Rebuild after APHRODITE source rewrite.
