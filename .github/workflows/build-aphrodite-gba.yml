@@ -20,10 +20,6 @@ jobs:
       - name: Build GBA ROM
         working-directory: gba
         run: |
-          echo "C sources:"
-          find source -maxdepth 1 -type f -name '*.c' -print
-          echo "DEVKITARM=$DEVKITARM"
-          echo "CFILES discovered by Make: $(make -pn 2>/dev/null | sed -n '/^CFILES :=/p' | head -1)"
           test -f source/main.c
           test -f source/world.c
           test -f "$DEVKITPRO/libgba/lib/libgba.a"
@@ -32,7 +28,9 @@ jobs:
       - name: Verify ROM
         run: |
           test -s gba/APHRODITE.gba
-          file gba/APHRODITE.gba
+          test "$(wc -c < gba/APHRODITE.gba)" -gt 100000
+          echo "ROM generated successfully."
+          ls -lh gba/APHRODITE.gba
       - name: Upload GBA ROM
         uses: actions/upload-artifact@v4
         with:
