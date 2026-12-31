@@ -22,7 +22,7 @@ jobs:
       - name: Build APHRODITE
         run: |
           make -C gba-butano clean
-          make -C gba-butano LIBBUTANO=../butano/butano
+          make -C gba-butano LIBBUTANO=../butano
       - name: Verify ROM
         run: |
           test -s gba-butano/APHRODITE.gba
