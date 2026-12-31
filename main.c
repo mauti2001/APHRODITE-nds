@@ -120,7 +120,32 @@ static void start_battle(void) {
 }
 
 int main(void) {
-    consoleDemoInit();
+    // Initialize both Nintendo DS screens explicitly.
+    videoSetMode(MODE_0_2D);
+    videoSetModeSub(MODE_0_2D);
+    vramSetBankA(VRAM_A_MAIN_BG);
+    vramSetBankC(VRAM_C_SUB_BG);
+
+    PrintConsole *topConsole = consoleInit(
+        NULL, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, true, true
+    );
+    PrintConsole *bottomConsole = consoleInit(
+        NULL, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true
+    );
+
+    consoleSelect(topConsole);
+    consoleClear();
+    iprintf("APHRODITE\\n");
+    iprintf("IL SEGRETO DELLE ORIGINI\\n");
+    iprintf("Avvio in corso...\\n");
+
+    consoleSelect(bottomConsole);
+    consoleClear();
+    iprintf("APHRODITE - SCHERMO INFERIORE\\n");
+    iprintf("Se leggi questo messaggio,\\n");
+    iprintf("il motore grafico e' attivo.\\n");
+
+    consoleSelect(topConsole);
 
     while (1) {
         scanKeys();
