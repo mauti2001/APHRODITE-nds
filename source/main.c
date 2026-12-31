@@ -27,8 +27,24 @@ static void line(int x0,int y0,int x1,int y1,u16 c){int dx=abs(x1-x0),sx=x0<x1?1
 static void tree(int x,int y){rect(x+5,y+18,6,12,C(10,12,7));rect(x,y+5,16,16,C(3,17,5));rect(x+3,y,11,15,C(5,22,7));rect(x+5,y+3,4,4,C(10,27,9));}
 static void house(int x,int y,u16 roof,u16 wall){rect(x,y+17,52,34,C(7,7,6));rect(x+3,y+20,46,28,wall);rect(x-2,y+9,56,14,roof);rect(x+21,y+32,11,19,C(8,10,14));rect(x+7,y+27,10,9,C(17,24,28));rect(x+36,y+27,10,9,C(17,24,28));line(x+1,y+21,x+1,y+48,C(25,25,20));}
 static void player(void){ blitSprite(px-16,py-39,32,40,player_front); if(outfit==1) rect(px-9,py-15,18,8,C(4,20,10)); if(outfit==2) rect(px-9,py-15,18,8,C(20,8,22)); }
-static void ground(void){rect(0,0,W,H,C(10,19,10));for(int y=0;y<H;y+=16)for(int x=0;x<W;x+=16){rect(x,y,15,15,((x/16+y/16)%2)?C(10,20,10):C(9,18,9));if((x*3+y*5)%7==0)rect(x+4,y+5,2,2,C(13,24,12));}rect(0,94,256,58,C(22,18,12));rect(0,99,256,48,C(23,19,13));for(int x=0;x<256;x+=24)rect(x,120,12,2,C(27,24,17));rect(0,0,256,5,C(4,12,5));}
-static void drawTown(void){ground();tree(8,22);tree(218,18);tree(230,68);tree(15,154);house(24,22,C(23,7,6),C(24,18,12));house(180,22,C(4,12,24),C(23,18,12));house(28,108,C(20,8,20),C(23,18,12));house(180,108,C(20,13,4),C(23,18,12));rect(42,70,172,3,C(29,25,17));rect(42,70,3,45,C(29,25,17));rect(211,70,3,45,C(29,25,17));rect(103,14,50,5,C(30,26,17));player();rect(5,5,246,15,C(2,5,8));}
+static void ground(void){
+ for(int y=0;y<192;y+=32) for(int x=0;x<256;x+=32) blitSprite(x,y,32,32,grass_tile);
+ for(int x=0;x<256;x+=32) blitSprite(x,80,32,32,path_tile);
+ for(int x=0;x<256;x+=32) blitSprite(x,112,32,32,path_tile);
+}
+static void drawTown(void){
+ ground();
+ blitSprite(4,5,48,64,tree_sprite);
+ blitSprite(202,5,48,64,tree_sprite);
+ blitSprite(208,122,48,64,tree_sprite);
+ blitSprite(8,122,48,64,tree_sprite);
+ blitSprite(14,12,64,64,house_red);
+ blitSprite(178,12,64,64,house_blue);
+ blitSprite(14,116,64,64,house_yellow);
+ blitSprite(178,116,64,64,house_red);
+ player();
+ rect(5,5,246,15,C(2,5,8));
+}
 static void drawBattle(void){rect(0,0,256,192,C(13,20,28));rect(0,102,256,90,C(5,17,8));rect(0,92,256,12,C(9,25,12));rect(20,35,75,5,C(2,3,4));rect(20,40,75,22,C(22,24,18));rect(25,45,65,5,C(9,20,10));rect(161,110,75,5,C(2,3,4));rect(161,115,75,22,C(22,24,18));rect(166,120,65,5,C(9,20,10));}
 static void drawCreature(int x,int y,int kind){const u16 *s=kind==0?creature_green:(kind==1?creature_fire:creature_water);blitSprite(x-24,y-24,48,48,s);}
 static void render(void){if(mode==3){drawBattle();drawCreature(190,72,(wins+caught)%3);drawCreature(65,145,starter);}else drawTown();}
